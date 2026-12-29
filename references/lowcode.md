@@ -29,6 +29,7 @@ node lowcode-studio/server.js
 参考 Webflow 左侧图标轨、Figma UI3 可折叠面板与阿里 LowCodeEngine PanelDock 模式：
 
 - **纯图标 Dock**：最左侧 48px 图标竖条互斥切换「组件库 / 结构树 / 布局模板 / MCP」四个面板，点击当前图标收起整栏；所有工具按钮均为 28px 线性 SVG 图标，悬停或键盘聚焦 320ms 后弹出 Tooltip（显示名称，组件额外显示 `<tag>` 与中文名），无常驻冗余文字。
+- **多语言 / 多平台组件库**：`public/platforms.js` 是平台注册表（HTML/CSS、Vue 3、React JSX、React TSX、Svelte、Tailwind CSS 已可用，React Native / Android Compose / iOS SwiftUI / 微信小程序 已预置组件库、状态为即将支持）。顶部「菜单 → 新建项目…」弹窗选择语言后创建空白项目，组件面板与导出目标随之切换；Vue / React 等框架平台 = 框架组件组 + 完整 HTML 元素库。扩展新平台只需在 `PLATFORMS` 里追加一条并给出 `palette`。
 - **图标化组件库**：117 个 HTML 元素全部用对应的线框 SVG 图标呈现（默认 4 列纯图标网格，可一键切「列表视图」显示标签名），按 7 个类别赋予柔和分类底色（蓝/紫/绿/橙/青/粉/灰），无阴影纯扁平；按 7 个类别分组，点击分组标题整行可折叠/展开，也可用工具栏按钮展开/收起全部分组；顶部搜索框按标签或中文名实时过滤。拖拽过程中面板保持展开，不打断操作。
 - **展开收起**：左侧栏、右侧属性栏均可独立收起为边缘把手；顶栏外侧两个面板图标同步控制；侧栏边缘可拖拽调节宽度；右侧属性面板内「属性 / 样式 / 画布」为纯图标页签，各分区标题可折叠（accordion）。全部折叠/宽度/视图状态持久化到 `localStorage`（`fk.ui.v1`）。
 - **状态反馈**：服务连接状态为小绿点 + Tooltip，保存状态为 `✓/● + 元素数`，选中元素的 `<tag>` 与嵌套深度显示在画布栏。
@@ -79,7 +80,7 @@ node lowcode-studio/server.js
 低代码平台同时提供 MCP 服务：LLM 通过 MCP 工具逐个绘制元素，编辑器画布实时呈现。
 
 - **接入方式**：stdio `node lowcode-studio/mcp.js --port 4310`（`mcp.js` 会自动拉起未运行的低代码服务）；或 Streamable HTTP `POST http://127.0.0.1:4310/mcp`。左侧 Dock 第 4 个面板（快捷键 `M`）一键复制两种配置并提供「演示实时绘制」按钮。
-- **11 个工具**：`canvas_reset` / `canvas_add_node` / `canvas_add_nodes` / `canvas_update_node` / `canvas_layout` / `canvas_remove_node` / `canvas_select` / `canvas_get_state` / `canvas_commit` / `canvas_list_templates` / `canvas_load_template`。
+- **15 个工具**：`canvas_reset` / `canvas_add_node` / `canvas_add_nodes` / `canvas_update_node` / `canvas_layout` / `canvas_remove_node` / `canvas_select` / `canvas_get_state` / `canvas_commit` / `canvas_list_templates` / `canvas_load_template` / `canvas_list_projects` / `canvas_load_project` / `canvas_set_i18n` / `canvas_export`。
 - **实时体验**：`canvas_add_node` 省略 `x/y` 时由布局引擎流式排布（`layout.js`），并入画布时播放擦除落笔 + 蓝色描边墨迹与 `<tag>` 标签、自动滚动到可见区；`canvas_layout` 的 column/row/grid 重排与 `canvas_update_node` 的几何变更用 FLIP 补间动画；`canvas_select` 高亮脉冲。
 - **撤销语义**：`canvas_reset` 记录绘制前快照，`canvas_commit` 将整次绘制合并为一步撤销（`Ctrl+Z` 一次回到生成前），之后可继续手工编辑、保存、导出多语言工程。
 - 详见 `references/mcp.md`。
@@ -94,9 +95,9 @@ node lowcode-studio/server.js
 | `GET /api/projects/:name` | 读取项目 Schema |
 | `PUT /api/projects/:name` | 保存项目 Schema 到 `data/projects/<name>.json` |
 | `DELETE /api/projects/:name` | 删除项目 |
-| `POST /api/export` | 请求体 `{document, lang, output?}`，调用 `scripts/generate.py` 生成完整工程目录 |
+| `POST /api/export` | 请求体 `{document?, lang?, locales?, title?, output?}`，调用 `scripts/generate.py` 生成工程目录；省略 `document` 导出当前实时画布，传 `locales` 生成多语言 |
 | `GET /api/canvas/stream` | SSE 实时画布事件流（供编辑器逐元素绘制） |
-| `GET /api/canvas/state` / `POST /api/canvas/{reset,add-node,add-nodes,update-node,remove-node,layout,select,commit,load-template,demo}` | 实时画布会话 API（MCP 工具的底层） |
+| `GET /api/canvas/state` / `POST /api/canvas/{reset,add-node,add-nodes,update-node,remove-node,layout,select,commit,i18n,load-template,demo}` | 实时画布会话 API（MCP 工具的底层） |
 | `GET /api/canvas/mcp-config` | 返回 stdio 命令、HTTP 端点与工具清单 |
 | `POST /mcp` | MCP over HTTP（JSON-RPC 2.0） |
 

@@ -3,34 +3,60 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Front Kits · 低代码画板</title>
+  <title>ZBQ_AI · 低代码画板</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="logo">FK</span></div>
-
-    <div class="top-group">
-      <label class="tb-select" data-tip="布局模板">
-        <span data-icon="layout" data-size="15"></span>
-        <select id="template-select" title="一键载入默认布局模板"></select>
-      </label>
-      <label class="tb-select" data-tip="导出语言">
-        <span data-icon="code" data-size="15"></span>
-        <select id="export-lang" title="导出目标语言">
-          <option value="html">HTML / CSS</option>
-          <option value="vue">Vue 3</option>
-          <option value="react">React JSX</option>
-          <option value="tsx">React TSX</option>
-          <option value="svelte">Svelte</option>
-          <option value="tailwind">Tailwind CSS</option>
-        </select>
-      </label>
-      <label class="tb-select" data-tip="打开已保存项目">
-        <span data-icon="json" data-size="15"></span>
-        <select id="project-select" title="打开已保存项目"></select>
-      </label>
+    <div class="brand">
+      <span class="logo">ZBQ_AI</span>
+      <span class="brand-sub">低代码画板</span>
     </div>
+
+    <div class="menu-wrap" id="menu-wrap">
+      <button type="button" class="menu-trigger" id="main-menu-btn" aria-haspopup="menu" aria-expanded="false">
+        <span data-icon="menu" data-size="15"></span><span>菜单</span>
+      </button>
+      <div class="menu-panel" id="main-menu" role="menu" hidden>
+        <div class="menu-head">
+          <span class="menu-head-name" id="menu-project-name">未命名项目</span>
+          <span class="menu-head-plat" id="menu-project-platform">HTML / CSS</span>
+        </div>
+        <button type="button" class="menu-row" id="mi-new" role="menuitem">
+          <span class="mi-ico" data-icon="plus" data-size="15"></span><span class="mi-txt">新建项目…</span><span class="mi-kbd">N</span>
+        </button>
+        <div class="menu-row has-sub" id="mi-open-wrap" tabindex="0" role="menuitem" aria-haspopup="true">
+          <span class="mi-ico" data-icon="json" data-size="15"></span><span class="mi-txt">打开项目</span><span class="mi-arrow" data-icon="chevronRight" data-size="13"></span>
+          <div class="menu-flyout" id="menu-projects" role="menu"></div>
+        </div>
+        <button type="button" class="menu-row" id="mi-save" role="menuitem">
+          <span class="mi-ico" data-icon="save" data-size="15"></span><span class="mi-txt">保存</span><span class="mi-kbd">Ctrl S</span>
+        </button>
+        <div class="menu-sep"></div>
+        <div class="menu-row has-sub" id="mi-tpl-wrap" tabindex="0" role="menuitem" aria-haspopup="true">
+          <span class="mi-ico" data-icon="layout" data-size="15"></span><span class="mi-txt">从模板开始</span><span class="mi-arrow" data-icon="chevronRight" data-size="13"></span>
+          <div class="menu-flyout" id="menu-templates" role="menu"></div>
+        </div>
+        <div class="menu-sep"></div>
+        <button type="button" class="menu-row" id="mi-export-code" role="menuitem">
+          <span class="mi-ico" data-icon="code" data-size="15"></span><span class="mi-txt">导出代码</span><span class="mi-meta" id="mi-export-lang"></span>
+        </button>
+        <button type="button" class="menu-row" id="mi-preview" role="menuitem">
+          <span class="mi-ico" data-icon="eye" data-size="15"></span><span class="mi-txt">预览页面</span><span class="mi-kbd">P</span>
+        </button>
+        <button type="button" class="menu-row" id="mi-export-json" role="menuitem">
+          <span class="mi-ico" data-icon="json" data-size="15"></span><span class="mi-txt">导出 project.json</span>
+        </button>
+        <button type="button" class="menu-row" id="mi-cmd" role="menuitem">
+          <span class="mi-ico" data-icon="terminal" data-size="15"></span><span class="mi-txt">复制生成命令</span>
+        </button>
+      </div>
+    </div>
+
+    <button type="button" class="platform-chip" id="platform-chip" data-tip="当前组件库 · 点击切换语言 / 平台">
+      <span class="pc-mark" id="platform-chip-mark">H5</span>
+      <span class="pc-name" id="platform-chip-label">HTML / CSS</span>
+    </button>
 
     <div class="top-actions">
       <button type="button" class="icon-btn" id="undo-btn" data-icon="undo" data-tip="撤销 (Ctrl+Z)"></button>
@@ -43,15 +69,6 @@
         <option value="0.75">75%</option>
         <option value="1" selected>100%</option>
       </select>
-      <span class="sep"></span>
-      <button type="button" class="icon-btn" id="preview-btn" data-icon="eye" data-tip="预览"></button>
-      <button type="button" class="icon-btn" id="cmd-btn" data-icon="terminal" data-tip="复制命令行生成多语言工程"></button>
-      <button type="button" class="icon-btn" id="export-json-btn" data-icon="json" data-tip="导出 JSON"></button>
-      <button type="button" class="icon-btn" id="export-code-btn" data-icon="code" data-tip="导出代码" data-primary="1"></button>
-      <button type="button" class="icon-btn" id="save-btn" data-icon="save" data-tip="保存 (Ctrl+S)" data-success="1"></button>
-      <span class="sep"></span>
-      <button type="button" class="icon-btn active" id="left-toggle" data-icon="panelLeft" data-tip="展开 / 收起左侧面板 (Ctrl+B)"></button>
-      <button type="button" class="icon-btn active" id="right-toggle" data-icon="panelRight" data-tip="展开 / 收起属性面板 (Ctrl+Shift+B)"></button>
     </div>
 
     <div class="top-status"><span class="dot" id="service-status" data-tip="服务连接中…"></span><span id="status" data-tip="保存状态">就绪</span></div>
@@ -59,6 +76,7 @@
 
   <div class="layout" id="layout">
     <nav class="dock" id="dock">
+      <button type="button" class="dock-btn" data-panel="ai" data-icon="spark" data-tip="AI 生成 (I)"></button>
       <button type="button" class="dock-btn active" data-panel="components" data-icon="grid" data-tip="组件库 (A)"></button>
       <button type="button" class="dock-btn" data-panel="tree" data-icon="layers" data-tip="元素结构 (Z)"></button>
       <button type="button" class="dock-btn" data-panel="templates" data-icon="layout" data-tip="布局模板 (T)"></button>
@@ -74,7 +92,82 @@
         <button type="button" class="icon-btn" id="left-collapse" data-icon="chevronLeft" data-tip="收起"></button>
       </div>
 
+      <div class="side-body" id="view-ai" hidden>
+        <div class="ai-panel">
+          <div class="ai-head">
+            <span class="ai-orb"><span data-icon="spark" data-size="14"></span></span>
+            <div class="ai-head-txt">
+              <b>Stitch 式 AI 艺术指导</b>
+              <span id="ai-engine-label">检测模型中…</span>
+            </div>
+            <button type="button" class="icon-btn" id="ai-settings-btn" data-icon="sliders" data-tip="模型设置"></button>
+          </div>
+          <textarea id="ai-prompt" class="ai-prompt" rows="3" placeholder="像给设计师下 brief 一样描述：为独立咖啡店做一张复古开业海报 / AI 笔记 App 首页界面，深色 / 精品手冲咖啡店官网，温暖治愈" spellcheck="false"></textarea>
+          <div class="ai-row-label">作品形态</div>
+          <div class="ai-chips" id="ai-kinds">
+            <button type="button" class="ai-chip active" data-kind="auto">自动判断</button>
+            <button type="button" class="ai-chip" data-kind="poster">海报</button>
+            <button type="button" class="ai-chip" data-kind="landing">落地页</button>
+            <button type="button" class="ai-chip" data-kind="app">App</button>
+            <button type="button" class="ai-chip" data-kind="dashboard">面板</button>
+            <button type="button" class="ai-chip" data-kind="menu">菜单</button>
+            <button type="button" class="ai-chip" data-kind="editorial">专栏</button>
+            <button type="button" class="ai-chip" data-kind="brand">规范</button>
+          </div>
+          <div class="ai-row-label">气质倾向</div>
+          <div class="ai-chips" id="ai-styles">
+            <button type="button" class="ai-chip" data-style="minimal">极简</button>
+            <button type="button" class="ai-chip" data-style="tech">科技</button>
+            <button type="button" class="ai-chip" data-style="dark">暗色</button>
+            <button type="button" class="ai-chip" data-style="warm">温暖</button>
+            <button type="button" class="ai-chip" data-style="luxe">奢华</button>
+            <button type="button" class="ai-chip" data-style="playful">活泼</button>
+            <button type="button" class="ai-chip" data-style="retro">复古</button>
+            <button type="button" class="ai-chip" data-style="neon">霓虹</button>
+          </div>
+          <div class="ai-opts">
+            <select id="ai-device" class="ai-select" title="画布宽度">
+              <option value="1200">桌面 · 1200</option>
+              <option value="820">平板 · 820</option>
+              <option value="390">手机 · 390</option>
+            </select>
+            <span class="ai-target" id="ai-target" data-tip="生成结果的目标平台（跟随当前项目的语言 / 平台）">HTML / CSS</span>
+          </div>
+          <div class="ai-actions">
+            <button type="button" class="ai-run" id="ai-run"><span data-icon="spark" data-size="14"></span><span>生成界面</span></button>
+            <button type="button" class="ai-stop" id="ai-stop" hidden><span data-icon="stop" data-size="11"></span><span>停止</span></button>
+          </div>
+          <div class="ai-progress" id="ai-progress" hidden>
+            <div class="ai-progress-bar"><i id="ai-progress-fill"></i></div>
+            <span id="ai-progress-text">准备中…</span>
+          </div>
+          <div class="ai-log" id="ai-log"></div>
+          <div class="ai-refine">
+            <input type="text" id="ai-refine-input" placeholder="继续微调：把主色改成橙色…" autocomplete="off" />
+            <button type="button" id="ai-refine-btn" data-icon="send" data-tip="发送微调指令"></button>
+          </div>
+          <div class="ai-settings" id="ai-settings" hidden>
+            <div class="ai-set-title">LLM 设置<span>OpenAI 兼容接口</span></div>
+            <label>Base URL<input type="text" id="ai-cfg-base" placeholder="https://api.openai.com/v1" autocomplete="off" /></label>
+            <label>API Key<input type="password" id="ai-cfg-key" placeholder="留空则保持已保存的 Key" autocomplete="off" /></label>
+            <label>模型<input type="text" id="ai-cfg-model" placeholder="gpt-4o-mini / deepseek-chat" autocomplete="off" /></label>
+            <div class="ai-cfg-actions">
+              <button type="button" class="ai-run sm" id="ai-cfg-save">保存</button>
+              <button type="button" class="ai-stop sm" id="ai-cfg-clear">清除</button>
+            </div>
+            <p class="ai-cfg-note" id="ai-cfg-note">未配置时使用内置离线设计引擎，同样边生成边画。</p>
+          </div>
+        </div>
+      </div>
+
       <div class="side-body" id="view-components">
+        <div class="palette-platform" id="palette-platform">
+          <span class="pp-mark" id="palette-platform-mark">H5</span>
+          <span class="pp-label" id="palette-platform-name">HTML / CSS</span>
+          <span class="pp-note">组件库</span>
+          <span class="bar-spacer"></span>
+          <button type="button" class="link-btn" id="palette-switch">切换</button>
+        </div>
         <div class="palette-search">
           <span class="search-ico" data-icon="search" data-size="15"></span>
           <input type="text" id="palette-search" placeholder="搜索标签 / 名称" autocomplete="off" />
@@ -126,25 +219,28 @@
             <div class="mcp-label">MCP 工具 <span class="mcp-count" id="mcp-tool-count">0</span></div>
             <div class="mcp-tools" id="mcp-tools"></div>
           </div>
-          <div class="mcp-hint">LLM 通过 MCP 逐个调用 <code>canvas_add_node</code> 时，画布会按顺序逐笔“画”出每个元素并实时布局；<code>canvas_commit</code> 收拢为一步撤销（Ctrl+Z）。</div>
+          <div class="mcp-hint">① 整页生成：<code>ui_generate</code> 一句话让平台内置管线流式生成并逐块绘制（边生成边画），<code>ui_refine</code> 迭代、<code>ui_stop</code> 停止。<br/>② 手绘：LLM 逐个调用 <code>canvas_add_node</code> 时，画布按顺序逐笔“画”出每个元素并实时布局；<code>canvas_commit</code> 收拢为一步撤销（Ctrl+Z）。</div>
         </div>
       </div>
     </aside>
 
-    <button type="button" class="edge-handle edge-left" id="left-reopen" data-icon="chevronRight" data-tip="展开左侧栏"></button>
-
     <main class="workspace">
       <div class="workspace-bar">
+        <button type="button" class="icon-btn ws-toggle active" id="left-toggle" data-icon="panelLeft" data-tip="展开 / 收起左侧面板 (Ctrl+B)"></button>
         <span class="ws-ico" data-icon="frame" data-size="15"></span>
-        <input type="text" id="doc-title" readonly title="页面名称" />
+        <input type="text" id="doc-title" title="项目标题（同时作为导出网页的 title）" placeholder="项目标题" />
         <span class="sel-tag" id="sel-tag" hidden></span>
         <span class="live-badge" id="live-badge" hidden><i></i><b>AI 实时绘制中</b><span id="live-count"></span></span>
         <span class="bar-spacer"></span>
         <span class="ws-info" data-tip="灰色虚线框=元素边界 · 蓝色虚线=悬停 · 琥珀色虚线=父级容器 · 蓝色实线=当前选中 · 长按组件拖入画板 · 双击改文本 · 方向键微调 · Delete 删除" data-icon="info"></span>
+        <button type="button" class="icon-btn ws-toggle active" id="right-toggle" data-icon="panelRight" data-tip="展开 / 收起属性面板 (Ctrl+Shift+B)"></button>
       </div>
       <div class="canvas-viewport" id="canvas-viewport">
         <div class="canvas-scaler" id="canvas-scaler">
           <div class="canvas" id="canvas">
+            <div class="canvas-empty" id="canvas-empty" hidden>
+              <div class="ce-frame"><span data-icon="layout" data-size="20"></span><strong>空白画布</strong><span>从左侧组件库拖入元素、按 <kbd>N</kbd> 新建项目选择目标语言，或打开 <kbd>I</kbd> AI 面板输入描述让 LLM 边生成边画</span></div>
+            </div>
             <div class="nodes-layer" id="nodes-layer"></div>
             <div class="layer-bar" id="layer-bar" hidden></div>
             <div class="guides" id="guides"></div>
@@ -189,13 +285,42 @@
         </div>
       </div>
     </aside>
-    <button type="button" class="edge-handle edge-right" id="right-reopen" data-icon="chevronLeft" data-tip="展开属性面板"></button>
+    <button type="button" class="edge-handle edge-right" id="right-reopen" data-tip="展开属性面板">
+      <span data-icon="chevronLeft" data-size="13"></span><span class="edge-label">属性</span>
+    </button>
+  </div>
+
+  <div class="modal-mask" id="new-project-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="np-title">
+      <div class="modal-head">
+        <div>
+          <h2 id="np-title">新建项目</h2>
+          <p>先选择目标语言 / 平台，左侧组件面板会自动切换成该平台专属的组件库。</p>
+        </div>
+        <button type="button" class="icon-btn" id="np-close" data-icon="close" data-tip="关闭"></button>
+      </div>
+      <div class="modal-body">
+        <label class="np-field">
+          <span>项目名称</span>
+          <input type="text" id="np-name" placeholder="例如：ZBQ_AI 官网首页" autocomplete="off" />
+        </label>
+        <div class="np-section-title">选择语言 / 平台</div>
+        <div class="np-groups" id="np-platforms"></div>
+      </div>
+      <div class="modal-foot">
+        <span class="np-hint" id="np-hint"></span>
+        <span class="bar-spacer"></span>
+        <button type="button" class="btn-ghost" id="np-cancel">取消</button>
+        <button type="button" class="btn-primary" id="np-create">创建项目</button>
+      </div>
+    </div>
   </div>
 
   <div class="fk-tip" id="fk-tip" hidden></div>
   <div class="toast" id="toast"></div>
   <script src="icons.js"></script>
   <script src="elements.js"></script>
+  <script src="platforms.js"></script>
   <script src="exporter.js"></script>
   <script src="editor.js"></script>
 </body>

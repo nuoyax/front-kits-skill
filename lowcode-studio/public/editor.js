@@ -5,6 +5,7 @@
   const E = global.FKElements;
   const X = global.FKExporter;
   const I = global.FKIcons;
+  const P = global.FKPlatforms;
 
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -39,8 +40,8 @@
     $("#left-toggle").classList.toggle("active", ui.leftOpen);
     $("#right-toggle").classList.toggle("active", ui.rightOpen);
     $$("#dock .dock-btn[data-panel]").forEach((b) => b.classList.toggle("active", ui.leftOpen && b.dataset.panel === ui.leftPanel));
-    ["components", "tree", "templates", "mcp"].forEach((k) => { $("#view-" + k).hidden = ui.leftPanel !== k; });
-    const titles = { components: "组件", tree: "结构", templates: "模板", mcp: "MCP" };
+    ["ai", "components", "tree", "templates", "mcp"].forEach((k) => { $("#view-" + k).hidden = ui.leftPanel !== k; });
+    const titles = { ai: "AI 生成", components: "组件", tree: "结构", templates: "模板", mcp: "MCP" };
     $("#side-title").textContent = titles[ui.leftPanel] || "";
     $("#palette").classList.toggle("list", ui.paletteView === "list");
     $("#view-grid").classList.toggle("active", ui.paletteView === "grid");
@@ -77,6 +78,7 @@
       id: n.id || uid(),
       tag: String(n.tag || "div").toLowerCase(),
       label: n.label || n.tag || "div",
+      component: n.component || "",
       text: n.text == null ? "" : String(n.text),
       html: n.html || "",
       i18nKey: n.i18nKey || "",
@@ -95,6 +97,7 @@
     d.schemaVersion = 1;
     d.key = d.key || "custom";
     d.name = d.name || "未命名页面";
+    d.platform = P && P.has(d.platform) ? d.platform : "html";
     d.canvas = Object.assign({ width: 1200, height: 900, background: "#ffffff" }, d.canvas || {});
     d.i18n = d.i18n || {};
     d.nodes = (d.nodes || []).map(normalizeNode);
@@ -491,6 +494,8 @@
     const layer = $("#nodes-layer");
     layer.innerHTML = "";
     sortedSiblings(state.doc.nodes).forEach((n) => layer.appendChild(makeNodeEl(n)));
+    const empty = $("#canvas-empty");
+    if (empty) empty.hidden = (state.doc.nodes || []).length > 0;
     applySelectionClasses();
     renderSelectionBox();
   }
@@ -593,18 +598,27 @@
     renderProperties();
   }
 
+  function syncDocTitle() {
+    $("#doc-title").value = state.doc.name;
+    document.title = (state.doc.name || "未命名项目") + " · ZBQ_AI 低代码画板";
+  }
+
   function loadDoc(doc, label) {
-    state.doc = normalizeDoc(doc);
+    const next = clone(doc || {});
+    // Templates / legacy docs carry no platform: keep the language the user is currently working in.
+    if (!next.platform && state.doc && state.doc.platform) next.platform = state.doc.platform;
+    state.doc = normalizeDoc(next);
     state.selectedId = null;
     state.undo = [];
     state.redo = [];
     state.lastSnapshot = clone(state.doc);
     if (label !== "keep-undo") state.dirty = false;
+    syncPlatformUi();
     renderCanvas();
     renderTree();
     renderProperties();
     updateStatus();
-    $("#doc-title").value = state.doc.name;
+    syncDocTitle();
   }
 
   function undo() {
@@ -626,13 +640,70 @@
     renderCanvas(); renderTree(); renderProperties(); updateStatus();
   }
 
+  /* ---------- platform-aware helpers ---------- */
+  function currentPlatform() {
+    const key = state.doc && state.doc.platform;
+    return (P && P.get(key)) || null;
+  }
+
+  // Sync every platform-dependent piece of UI: palette, chip, menu labels, document title.
+  function syncPlatformUi() {
+    const info = currentPlatform();
+    const key = info ? info.key : "html";
+    if (info) {
+      [["#platform-chip-mark", info.mark], ["#palette-platform-mark", info.mark]].forEach(([sel, text]) => {
+        const el = $(sel);
+        if (el) { el.textContent = text; el.style.setProperty("--pc", info.color); }
+      });
+      ["#platform-chip-label", "#palette-platform-name"].forEach((sel) => {
+        const el = $(sel);
+        if (el) el.textContent = info.label;
+      });
+      const chip = $("#platform-chip");
+      if (chip) chip.dataset.tip = "当前组件库：" + info.label + " · 点击切换语言 / 平台";
+    }
+    const exportLang = P.exportLang(key);
+    const em = $("#mi-export-lang");
+    if (em) em.textContent = exportLang ? (info ? info.label : exportLang) : "暂未接入";
+    const exBtn = $("#mi-export-code");
+    if (exBtn) {
+      exBtn.classList.toggle("is-disabled", !exportLang);
+      exBtn.dataset.tip = exportLang ? "" : "「" + (info ? info.label : key) + "」导出接入中，当前仅支持 Web 语言";
+    }
+    const platTag = $("#menu-project-platform");
+    if (platTag && info) platTag.textContent = info.label;
+    const search = $("#palette-search");
+    buildPalette(search ? search.value : "");
+    const aiTarget = $("#ai-target");
+    if (aiTarget) aiTarget.textContent = "→ " + (info ? info.label : key);
+    if (info && info.status !== "ready") {
+      const note = $("#palette-platform .pp-note");
+      if (note) note.textContent = "组件库 · 导出即将支持";
+    } else {
+      const note = $("#palette-platform .pp-note");
+      if (note) note.textContent = "组件库";
+    }
+  }
+
   /* ---------- palette long-press drag ---------- */
+  function paletteItems() {
+    const key = currentPlatform() ? currentPlatform().key : "html";
+    return (P && P.paletteFor(key)) || (E.groups || []).map((g) => ({
+      name: g.name,
+      items: g.items.map((it) => ({ tag: it[0], label: it[1], w: it[2], h: it[3], component: "", style: null, badge: "<" + it[0] + ">" }))
+    }));
+  }
+
   function buildPalette(query) {
     const box = $("#palette");
+    if (!box) return;
     box.innerHTML = "";
     const q = (query || "").trim().toLowerCase();
-    E.groups.forEach((g) => {
-      const items = g.items.filter((it) => !q || it[0].toLowerCase().includes(q) || it[1].toLowerCase().includes(q));
+    paletteItems().forEach((g) => {
+      const items = g.items.filter((it) => !q ||
+        it.tag.toLowerCase().includes(q) ||
+        it.label.toLowerCase().includes(q) ||
+        (it.component && it.component.toLowerCase().includes(q)));
       if (!items.length) return;
       const collapsed = !q && ui.collapsedGroups.includes(g.name);
       const sec = document.createElement("div");
@@ -643,7 +714,7 @@
       head.type = "button";
       head.className = "palette-group-title";
       head.innerHTML = I.svg("chevronDown", 13).replace('class="ico"', 'class="ico chevron"') +
-        "<span>" + g.name + '</span><span class="count">' + items.length + "</span>";
+        "<span>" + escHtml(g.name) + '</span><span class="count">' + items.length + "</span>";
       head.addEventListener("click", () => {
         const isCollapsed = sec.classList.toggle("collapsed");
         ui.collapsedGroups = isCollapsed
@@ -653,21 +724,33 @@
       });
       const grid = document.createElement("div");
       grid.className = "palette-grid";
-      items.forEach(([tag, label]) => {
-        const item = document.createElement("div");
-        item.className = "palette-item";
-        item.dataset.tag = tag;
-        item.dataset.tipItem = tag + "|" + label;
-        item.innerHTML = I.svg(I.forTag(tag), 20) +
-          '<span class="lbl">' + label + '</span><span class="tag-mini">&lt;' + tag + "&gt;</span>";
-        item.addEventListener("pointerdown", (ev) => onPalettePointerDown(ev, tag, label));
-        grid.appendChild(item);
+      items.forEach((item) => {
+        const el = document.createElement("div");
+        el.className = "palette-item";
+        el.dataset.tag = item.tag;
+        if (item.component) el.dataset.component = item.component;
+        el.dataset.tipItem = item.tag + "|" + item.label + "|" + item.badge;
+        el.innerHTML = I.svg(I.forTag(item.tag), 20) +
+          '<span class="lbl">' + escHtml(item.label) + '</span><span class="tag-mini">' + escHtml(item.badge) + "</span>";
+        el.addEventListener("pointerdown", (ev) => onPalettePointerDown(ev, item));
+        grid.appendChild(el);
       });
       sec.appendChild(head);
       sec.appendChild(grid);
       box.appendChild(sec);
     });
     applyUiState();
+  }
+
+  // Apply the palette component preset (style + component name) onto a freshly created node.
+  function applyPalettePreset(node, item) {
+    if (!item) return node;
+    if (item.component) node.component = item.component;
+    if (item.style) node.style = Object.assign({}, node.style || {}, item.style);
+    if (item.label) node.label = item.label;
+    if (item.w) node.w = item.w;
+    if (item.h) node.h = item.h;
+    return node;
   }
 
   function buildTemplateCards() {
@@ -691,7 +774,7 @@
       card.addEventListener("click", () => {
         if (state.dirty && !confirm("当前有未保存的修改，确定切换模板吗？")) return;
         loadDoc(state.templates[t.key]);
-        $("#template-select").value = t.key;
+        renderMenuLists();
         toast("已载入模板：" + t.name);
       });
       box.appendChild(card);
@@ -706,18 +789,20 @@
     return g;
   }
 
-  function onPalettePointerDown(ev, tag, label) {
+  function onPalettePointerDown(ev, item) {
     if (ev.button !== 0 && ev.pointerType === "mouse") return;
+    if (!item || !item.tag) return;
     ev.preventDefault();
+    const tag = item.tag, label = item.label;
     const startX = ev.clientX, startY = ev.clientY;
     const pointerId = ev.pointerId;
     const isTouch = ev.pointerType === "touch";
-    longPress = { active: false, cancelled: false, pointerId: pointerId, tag: tag, label: label };
+    longPress = { active: false, cancelled: false, pointerId: pointerId, item: item, tag: tag, label: label };
 
     function activate() {
       if (longPress.cancelled || longPress.active) return;
       longPress.active = true;
-      startPaletteDrag(tag, label, startX, startY, pointerId);
+      startPaletteDrag(item, startX, startY, pointerId);
     }
     const timer = setTimeout(activate, isTouch ? 220 : 170);
     longPress.timer = timer;
@@ -736,7 +821,7 @@
       clearTimeout(timer);
       if (!longPress.active && !longPress.cancelled) {
         // quick click -> insert at canvas center
-        const n = E.createNode(tag, Math.max(0, Math.round((state.doc.canvas.width - 200) / 2)), 60);
+        const n = applyPalettePreset(E.createNode(tag, Math.max(0, Math.round((state.doc.canvas.width - 200) / 2)), 60), item);
         const hit = containerAtPoint(state.doc.canvas.width / 2, 120, new Set());
         const parent = hit.parent || null;
         const list = parent ? parent.children : state.doc.nodes;
@@ -744,7 +829,7 @@
         n.y = Math.max(0, Math.round((120 - hit.offsetY) - n.h / 2));
         list.push(n);
         state.selectedId = n.id;
-        commit("插入 " + tag);
+        commit("插入 " + (item.component || item.label || tag));
       }
       if (longPress.active && drag) finishPaletteDrag(e.clientX, e.clientY);
       cleanup();
@@ -761,8 +846,8 @@
     window.addEventListener("pointercancel", onUp);
   }
 
-  function startPaletteDrag(tag, label, cx, cy, pointerId) {
-    drag = { mode: "create", tag: tag, label: label, pointerId: pointerId, ghost: createGhost(label, tag), result: null };
+  function startPaletteDrag(item, cx, cy, pointerId) {
+    drag = { mode: "create", item: item, tag: item.tag, label: item.label, pointerId: pointerId, ghost: createGhost(item.label, item.component || item.tag), result: null };
     document.body.classList.add("is-dragging");
     updatePaletteDrag(cx, cy);
   }
@@ -773,7 +858,7 @@
     drag.ghost.style.top = (cy + 14) + "px";
     if (!isOverCanvas(cx, cy)) { clearGuides(); drag.result = null; return; }
     const pt = pointerToCanvas(cx, cy);
-    const proto = E.createNode(drag.tag, 0, 0);
+    const proto = applyPalettePreset(E.createNode(drag.tag, 0, 0), drag.item);
     const hit = containerAtPoint(pt.x, pt.y, new Set());
     const cw = hit.parent ? hit.parent.w : state.doc.canvas.width;
     const ch = hit.parent ? (hit.parent.h == null ? 400 : hit.parent.h) : state.doc.canvas.height;
@@ -792,13 +877,15 @@
     updatePaletteDrag(cx, cy);
     const res = drag.result;
     const tag = drag.tag;
+    const item = drag.item;
     if (drag.ghost) drag.ghost.remove();
     drag = null;
     document.body.classList.remove("is-dragging");
     clearGuides();
     if (!res) return;
-    const n = E.createNode(tag, res.x, res.y);
+    const n = applyPalettePreset(E.createNode(tag, res.x, res.y), item);
     n.w = res.w; n.h = res.h;
+    if (item && (item.w || item.h)) { n.w = Math.max(40, item.w || n.w); n.h = Math.max(16, item.h || n.h); }
     const list = res.parent ? res.parent.children : state.doc.nodes;
     list.push(n);
     state.selectedId = n.id;
@@ -1204,7 +1291,8 @@
       '<label class="check-row"><input type="checkbox" id="opt-grid"' + (state.gridEnabled ? " checked" : "") + ' /> 显示网格</label>' +
       '<div class="field-row">' + field("吸附阈值(px)", numInput(state.snapThreshold, 'data-opt="snapThreshold"')) +
       field("网格大小(px)", numInput(state.gridSize, 'data-opt="gridSize"')) + "</div>" +
-      '<div class="sub-heading">画布信息</div><p class="hint">当前模板：' + escHtml(state.doc.key) +
+      '<div class="sub-heading">画布信息</div><p class="hint">当前平台：' + escHtml((currentPlatform() || {}).label || "HTML / CSS") +
+      ' · 当前模板：' + escHtml(state.doc.key) +
       ' · 元素总数：' + allNodes().length + ' · 画布 ' + c.width + '×' + c.height + "</p>";
   }
 
@@ -1252,7 +1340,7 @@
         state.dirty = true; updateStatus();
       } else if (t.dataset.doc) {
         state.doc[t.dataset.doc] = t.value;
-        $("#doc-title").value = t.value;
+        syncDocTitle();
         state.dirty = true; updateStatus();
       } else if (t.dataset.canvas) {
         const k = t.dataset.canvas;
@@ -1599,9 +1687,10 @@
   /* ---------- API & toolbar ---------- */
   async function api(path, options) {
     const resp = await fetch(path, options);
-    if (!resp.ok) throw new Error("请求失败 " + resp.status);
     const ct = resp.headers.get("content-type") || "";
-    return ct.includes("application/json") ? resp.json() : resp.text();
+    const data = ct.includes("application/json") ? await resp.json().catch(() => null) : await resp.text();
+    if (!resp.ok) throw new Error((data && data.error) || ("请求失败 " + resp.status));
+    return data;
   }
 
   function toast(msg, isError) {
@@ -1620,36 +1709,230 @@
     $("#element-count").textContent = allNodes().length + " 元素";
   }
 
+  /* ---------- unified menu ---------- */
+  function openMenu() {
+    const menu = $("#main-menu"), btn = $("#main-menu-btn");
+    if (!menu) return;
+    $$("#main-menu .has-sub.open").forEach((x) => x.classList.remove("open"));
+    renderMenuLists();
+    menu.hidden = false;
+    if (btn) btn.setAttribute("aria-expanded", "true");
+  }
+  function closeMenu() {
+    const menu = $("#main-menu"), btn = $("#main-menu-btn");
+    if (!menu) return;
+    menu.hidden = true;
+    $$("#main-menu .has-sub.open").forEach((x) => x.classList.remove("open"));
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+  function toggleMenu() {
+    const menu = $("#main-menu");
+    if (menu && !menu.hidden) closeMenu(); else openMenu();
+  }
+  function renderMenuLists() {
+    const nameEl = $("#menu-project-name");
+    if (nameEl && state.doc) nameEl.textContent = state.doc.name || "未命名项目";
+    const platTag = $("#menu-project-platform");
+    if (platTag && state.doc) platTag.textContent = ((currentPlatform() || {}).label) || "HTML / CSS";
+
+    const tp = $("#menu-templates");
+    if (tp) {
+      tp.innerHTML = state.catalog.length ? state.catalog.map((t) => {
+        const active = state.doc && state.doc.key === t.key;
+        return '<button type="button" class="fly-item' + (active ? " active" : "") + '" data-menu-template="' + escHtml(t.key) + '">' +
+          '<span class="fly-ico" data-icon="layout" data-size="14"></span>' +
+          '<span class="fly-label">' + escHtml(t.name) + '</span>' +
+          (active ? '<span class="fly-ico" data-icon="check" data-size="13"></span>' : '<span class="fly-kind">' + escHtml(t.category || "模板") + '</span>') +
+          "</button>";
+      }).join("") : '<div class="fly-empty">暂无可用模板</div>';
+      hydrateIcons("#menu-templates");
+    }
+    const pj = $("#menu-projects");
+    if (pj) {
+      pj.innerHTML = state.projects.length ? state.projects.map((p) =>
+        '<button type="button" class="fly-item" data-menu-project="' + escHtml(p) + '"><span class="fly-ico" data-icon="box" data-size="14"></span><span class="fly-label">' + escHtml(p) + "</span></button>"
+      ).join("") : '<div class="fly-empty">还没有保存过项目<br/>新建项目后按 Ctrl+S 保存</div>';
+      hydrateIcons("#menu-projects");
+    }
+  }
+
+  /* ---------- new project dialog: pick language / platform ---------- */
+  const np = { selected: "html", open: false };
+
+  function openNewProjectDialog(defaultPlatform) {
+    const cur = defaultPlatform || (state.doc && state.doc.platform) || "html";
+    np.selected = (P.has(cur) && P.get(cur).status === "ready") ? cur : "html";
+    renderPlatformCards();
+    const nameEl = $("#np-name");
+    if (nameEl) nameEl.value = "";
+    const mask = $("#new-project-modal");
+    if (mask) mask.hidden = false;
+    np.open = true;
+    setTimeout(() => { if (nameEl) nameEl.focus(); }, 30);
+  }
+
+  function closeNewProjectDialog() {
+    const mask = $("#new-project-modal");
+    if (mask) mask.hidden = true;
+    np.open = false;
+  }
+
+  function renderPlatformCards() {
+    const box = $("#np-platforms");
+    if (!box) return;
+    box.innerHTML = P.groupsByCategory().map((g) => {
+      const cards = g.items.map((p) => {
+        const planned = p.status !== "ready";
+        const sel = !planned && p.key === np.selected;
+        return '<button type="button" class="np-card' + (sel ? " selected" : "") + (planned ? " planned" : "") +
+          '" data-platform="' + p.key + '"' + (planned ? ' aria-disabled="true"' : "") + ' style="--pc:' + p.color + '">' +
+          '<span class="np-mark">' + escHtml(p.mark) + "</span>" +
+          '<span class="np-info"><span class="np-name">' + escHtml(p.label) +
+          (planned ? '<span class="np-tag">即将支持</span>' : "") + "</span>" +
+          '<span class="np-desc">' + escHtml(p.desc) + "</span></span>" +
+          '<span class="np-check">' + I.svg("check", 11) + "</span></button>";
+      }).join("");
+      return '<div class="np-group"><div class="np-group-name">' + escHtml(g.name) +
+        '</div><div class="np-grid">' + cards + "</div></div>";
+    }).join("");
+    updateDialogHint();
+  }
+
+  function updateDialogHint() {
+    const p = P.get(np.selected);
+    const hint = $("#np-hint");
+    if (hint) hint.textContent = p
+      ? "将创建「" + p.label + "」项目，组件面板同步切换为 " + p.label + " 组件库"
+      : "";
+    $$("#np-platforms .np-card").forEach((c) => {
+      c.classList.toggle("selected", !c.classList.contains("planned") && c.dataset.platform === np.selected);
+    });
+  }
+
+  function createProjectFromDialog() {
+    const p = P.get(np.selected);
+    if (!p || p.status !== "ready") { toast("该平台还在规划中，请选择已支持的语言", true); return; }
+    const name = (($("#np-name") || {}).value || "").trim() || "未命名项目";
+    state.doc = null; // brand new project: do not inherit the previous platform
+    loadDoc({
+      schemaVersion: 1, key: "blank", name: name, platform: p.key,
+      canvas: { width: 1200, height: 900, background: "#ffffff" }, i18n: {}, nodes: []
+    });
+    const pn = $("#project-name");
+    if (pn) pn.value = "";
+    closeNewProjectDialog();
+    renderMenuLists();
+    renderCanvasProps();
+    toast("已新建 " + p.label + " 项目「" + name + "」，组件面板已切换为 " + p.label + " 组件库");
+  }
+
+  function bindMenu() {
+    const btn = $("#main-menu-btn");
+    const menu = $("#main-menu");
+    if (btn && menu) {
+      btn.addEventListener("click", (e) => { e.stopPropagation(); toggleMenu(); });
+      menu.addEventListener("click", (e) => {
+        const sub = e.target.closest(".has-sub");
+        if (sub && !e.target.closest(".fly-item")) {
+          e.stopPropagation();
+          const wasOpen = sub.classList.contains("open");
+          $$("#main-menu .has-sub.open").forEach((x) => x.classList.remove("open"));
+          if (!wasOpen) sub.classList.add("open");
+          return;
+        }
+        const tpl = e.target.closest("[data-menu-template]");
+        if (tpl) {
+          const t = state.templates[tpl.dataset.menuTemplate];
+          if (t) {
+            if (state.dirty && !confirm("当前有未保存的修改，确定切换模板吗？")) return;
+            loadDoc(t);
+            renderMenuLists();
+            renderCanvasProps();
+            closeMenu();
+            toast("已载入模板：" + t.name + "（保持 " + ((currentPlatform() || {}).label || "当前") + " 平台）");
+          }
+          return;
+        }
+        const pj = e.target.closest("[data-menu-project]");
+        if (pj) { openSavedProject(pj.dataset.menuProject); return; }
+        const item = e.target.closest(".menu-row:not(.has-sub)");
+        if (!item) return;
+        switch (item.id) {
+          case "mi-new": closeMenu(); openNewProjectDialog(); break;
+          case "mi-save": closeMenu(); saveProject(); break;
+          case "mi-preview": closeMenu(); preview(); break;
+          case "mi-export-code": closeMenu(); exportCode(); break;
+          case "mi-export-json": closeMenu(); exportProject(); break;
+          case "mi-cmd": closeMenu(); copyCommand(); break;
+        }
+      });
+      document.addEventListener("pointerdown", (e) => {
+        if (!menu.hidden && !e.target.closest("#menu-wrap")) closeMenu();
+      });
+    }
+    const mask = $("#new-project-modal");
+    if (mask) {
+      mask.addEventListener("pointerdown", (e) => { if (e.target === mask) closeNewProjectDialog(); });
+      const cards = $("#np-platforms");
+      if (cards) cards.addEventListener("click", (e) => {
+        const card = e.target.closest(".np-card");
+        if (!card) return;
+        const p = P.get(card.dataset.platform);
+        if (!p) return;
+        if (p.status !== "ready") { toast("「" + p.label + "」组件库已预置，导出接入排在后续版本", false); return; }
+        np.selected = p.key;
+        updateDialogHint();
+      });
+      const closeBtn = $("#np-close"), cancelBtn = $("#np-cancel"), createBtn = $("#np-create"), nameEl = $("#np-name");
+      if (closeBtn) closeBtn.addEventListener("click", closeNewProjectDialog);
+      if (cancelBtn) cancelBtn.addEventListener("click", closeNewProjectDialog);
+      if (createBtn) createBtn.addEventListener("click", createProjectFromDialog);
+      if (nameEl) nameEl.addEventListener("keydown", (e) => { if (e.key === "Enter") createProjectFromDialog(); });
+    }
+    const chip = $("#platform-chip");
+    if (chip) chip.addEventListener("click", () => openNewProjectDialog());
+    const sw = $("#palette-switch");
+    if (sw) sw.addEventListener("click", () => openNewProjectDialog());
+  }
+
   async function loadTemplates() {
     try {
       const data = await api("/api/templates");
       state.catalog = data.catalog || [];
       state.templates = data.templates || {};
       buildTemplateCards();
-      const sel = $("#template-select");
-      sel.innerHTML = '<option value="">— 选择默认布局模板 —</option>' +
-        state.catalog.map((t) => '<option value="' + t.key + '">' + t.name + "</option>").join("");
       if (state.catalog.length) {
-        const first = state.catalog[0].key;
-        sel.value = first;
-        loadDoc(state.templates[first]);
+        loadDoc(state.templates[state.catalog[0].key]);
       } else {
-        loadDoc({ name: "空白画布", canvas: { width: 1200, height: 900, background: "#ffffff" }, nodes: [] });
+        loadDoc({ name: "空白画布", platform: "html", canvas: { width: 1200, height: 900, background: "#ffffff" }, nodes: [] });
       }
+      renderMenuLists();
       await loadProjects();
     } catch (err) {
       toast("模板加载失败：" + err.message, true);
-      loadDoc({ name: "空白画布", canvas: { width: 1200, height: 900, background: "#ffffff" }, nodes: [] });
+      loadDoc({ name: "空白画布", platform: "html", canvas: { width: 1200, height: 900, background: "#ffffff" }, nodes: [] });
     }
   }
 
   async function loadProjects() {
     try {
       state.projects = await api("/api/projects");
-      const sel = $("#project-select");
-      sel.innerHTML = '<option value="">— 已保存项目 —</option>' +
-        state.projects.map((p) => '<option value="' + escHtml(p) + '">' + escHtml(p) + "</option>").join("");
+      renderMenuLists();
     } catch (e) {}
+  }
+
+  async function openSavedProject(name) {
+    if (!name) return;
+    try {
+      const doc = await api("/api/projects/" + encodeURIComponent(name));
+      loadDoc(doc);
+      const pn = $("#project-name");
+      if (pn) pn.value = name;
+      closeMenu();
+      renderMenuLists();
+      renderCanvasProps();
+      toast("已打开项目：" + name + "（" + ((P.get(doc.platform) || {}).label || "HTML / CSS") + "）");
+    } catch (err) { toast("打开失败：" + err.message, true); }
   }
 
   async function saveProject() {
@@ -1660,10 +1943,12 @@
         method: "PUT", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(state.doc)
       });
+      const pn = $("#project-name");
+      if (pn) pn.value = name;
       state.dirty = false;
       updateStatus();
       await loadProjects();
-      $("#project-select").value = name;
+      renderMenuLists();
       toast("已保存项目：" + name);
     } catch (err) { toast("保存失败：" + err.message, true); }
   }
@@ -1674,11 +1959,16 @@
   }
 
   function exportCode() {
-    const lang = $("#export-lang").value;
-    const locales = [];
+    const info = currentPlatform();
+    const lang = P.exportLang(state.doc.platform);
+    if (!lang) {
+      toast("「" + ((info || {}).label || "当前平台") + "」的代码导出还在接入中，目前支持 HTML/CSS、Vue、React、TSX、Svelte、Tailwind", true);
+      return;
+    }
+    const locales = Object.keys(state.doc.i18n || {});
     const out = X.exportCode(state.doc, lang, locales);
     X.download(out.filename, out.content);
-    toast("已导出 " + out.filename);
+    toast("已导出 " + out.filename + "（" + ((info || {}).label || lang) + "）");
   }
 
   function preview() {
@@ -1689,19 +1979,24 @@
   }
 
   function copyCommand() {
-    const lang = $("#export-lang").value;
-    const cmd = "python scripts/generate.py --from-json <project.json> --lang " + lang + " -o ./output";
-    if (navigator.clipboard) navigator.clipboard.writeText(cmd).then(() => toast("已复制生成命令"));
+    const lang = P.exportLang(state.doc.platform);
+    if (!lang) { toast("当前平台暂不支持生成器导出，请切换到 Web 语言", true); return; }
+    const locales = Object.keys(state.doc.i18n || {});
+    let cmd = "python scripts/generate.py --from-json <project.json> --lang " + lang + " -o ./output";
+    if (locales.length) cmd += " --locales " + locales.join(",");
+    if (navigator.clipboard) navigator.clipboard.writeText(cmd).then(() => toast("已复制生成命令（" + lang + "）"));
     else toast(cmd);
   }
 
   function setLeftPanel(panel) {
     ui.leftPanel = panel;
     ui.leftOpen = true;
+    if (panel === "ai" && ui.leftW < 260) ui.leftW = 264;
     applyUiState(); saveUiState();
     if (panel === "tree") renderTree();
     if (panel === "templates") buildTemplateCards();
     if (panel === "mcp") renderMcpPanel();
+    if (panel === "ai") renderAiPanel();
   }
   function toggleLeft(open) {
     ui.leftOpen = open === undefined ? !ui.leftOpen : !!open;
@@ -1713,17 +2008,27 @@
   }
 
   function bindPanels() {
+    const docTitleEl = $("#doc-title");
+    if (docTitleEl) {
+      docTitleEl.addEventListener("input", () => {
+        state.doc.name = docTitleEl.value;
+        document.title = (docTitleEl.value || "未命名项目") + " · ZBQ_AI 低代码画板";
+        const mn = $("#menu-project-name");
+        if (mn) mn.textContent = docTitleEl.value || "未命名项目";
+        state.dirty = true;
+        updateStatus();
+      });
+    }
     $$("#dock .dock-btn[data-panel]").forEach((b) => b.addEventListener("click", () => {
       if (ui.leftOpen && ui.leftPanel === b.dataset.panel) toggleLeft(false);
       else setLeftPanel(b.dataset.panel);
     }));
     $$("#dock .dock-btn[data-action]").forEach((b) => b.addEventListener("click", () => {
       if (b.dataset.action === "collapse") toggleLeft(false);
-      if (b.dataset.action === "shortcuts") toast("A 组件 · Z 结构 · T 模板 · M MCP 实时绘制 · [ / ] 下移 / 上移一层 · Shift+[ / ] 置底 / 置顶 · Ctrl+B 左栏 · Ctrl+Shift+B 右栏");
+      if (b.dataset.action === "shortcuts") toast("A 组件 · Z 结构 · T 模板 · M MCP · I AI 生成 · [ / ] 下移 / 上移一层 · Shift+[ / ] 置底 / 置顶 · Ctrl+B 左栏 · Ctrl+Shift+B 右栏");
     }));
     const mcpView = $("#view-mcp");
-    if (mcpView) mcpView.addEventListener("click", (e) => {
-      const cp = e.target.closest("[data-copy]");
+    if (mcpView) mcpView.addEventListener("click", (e) => {      const cp = e.target.closest("[data-copy]");
       if (cp) {
         const text = cp.dataset.copy === "http" ? (($("#mcp-http") || {}).textContent || "") : (live.stdioJson || "");
         if (navigator.clipboard && text) navigator.clipboard.writeText(text).then(
@@ -1760,7 +2065,8 @@
       if (c) select(c.dataset.pickId);
     });
     $("#left-collapse").addEventListener("click", () => toggleLeft(false));
-    $("#left-reopen").addEventListener("click", () => toggleLeft(true));
+    const leftReopen = $("#left-reopen");
+    if (leftReopen) leftReopen.addEventListener("click", () => toggleLeft(true));
     $("#left-toggle").addEventListener("click", () => toggleLeft());
     $("#right-collapse").addEventListener("click", () => toggleRight(false));
     $("#right-reopen").addEventListener("click", () => toggleRight(true));
@@ -1774,6 +2080,7 @@
       ui.collapsedGroups = anyOpen ? groups.map((g) => g.dataset.group) : [];
       saveUiState();
     });
+    bindAi();
   }
 
   function bindTooltips() {
@@ -1785,8 +2092,9 @@
       const item = target.dataset.tipItem;
       if (item) {
         const parts = item.split("|");
+        const badge = parts[2] || ("<" + parts[0] + ">");
         tip.innerHTML = '<div class="tip-main">' + I.svg(I.forTag(parts[0]), 14) +
-          '<span class="tip-tag">&lt;' + parts[0] + "&gt;</span><span>" + parts[1] + "</span></div>" +
+          '<span class="tip-tag">' + escHtml(badge) + "</span><span>" + escHtml(parts[1]) + "</span></div>" +
           '<div class="tip-sub">长按拖入画板 · 单击快速插入</div>';
       } else {
         tip.textContent = target.dataset.tip;
@@ -1857,28 +2165,7 @@
   function bindToolbar() {
     hydrateIcons();
     applyUiState();
-    $("#template-select").addEventListener("change", (e) => {
-      const k = e.target.value;
-      if (!k || !state.templates[k]) return;
-      if (state.dirty && !confirm("当前有未保存的修改，确定切换模板吗？")) { e.target.value = state.doc.key; return; }
-      loadDoc(state.templates[k]);
-      toast("已载入模板：" + state.templates[k].name);
-    });
-    $("#project-select").addEventListener("change", async (e) => {
-      const name = e.target.value;
-      if (!name) return;
-      try {
-        const doc = await api("/api/projects/" + encodeURIComponent(name));
-        loadDoc(doc);
-        $("#project-name").value = name;
-        toast("已打开项目：" + name);
-      } catch (err) { toast("打开失败：" + err.message, true); }
-    });
-    $("#save-btn").addEventListener("click", saveProject);
-    $("#export-json-btn").addEventListener("click", exportProject);
-    $("#export-code-btn").addEventListener("click", exportCode);
-    $("#preview-btn").addEventListener("click", preview);
-    $("#cmd-btn").addEventListener("click", copyCommand);
+    bindMenu();
     $("#undo-btn").addEventListener("click", undo);
     $("#redo-btn").addEventListener("click", redo);
     $("#grid-toggle").addEventListener("click", () => {
@@ -2006,11 +2293,12 @@
     state.redo = [];
     state.lastSnapshot = clone(state.doc);
     live.queue.clear();
+    syncPlatformUi();
     renderCanvas();
     renderTree();
     renderProperties();
     updateStatus();
-    $("#doc-title").value = state.doc.name;
+    syncDocTitle();
     const vp = $("#canvas-viewport");
     if (vp) vp.scrollTo({ left: 0, top: 0 });
     liveTouch();
@@ -2184,18 +2472,19 @@
       try { d = JSON.parse(e.data); } catch (err) { return; }
       fn(d);
     });
-    es.onopen = () => setMcpConn(true);
+    es.onopen = () => { setMcpConn(true); aiRefreshStatus(); };
     es.onerror = () => setMcpConn(false);
     on("hello", (d) => {
       setMcpConn(true);
-      // joined mid-draw: mirror the canvas the LLM is currently drawing on
-      if (d && d.active && d.doc && (d.doc.nodes || []).length) {
-        live.active = true;
-        live.baseDoc = null;
+      // restore the last canvas after a page refresh, whether or not a draw is in progress
+      if (d && d.doc && (d.doc.nodes || []).length) {
+        live.active = !!d.active;
+        live.baseDoc = d.active ? null : clone(state.doc);
         state.doc = normalizeDoc(d.doc);
         state.selectedId = null;
         state.lastSnapshot = clone(state.doc);
-        $("#doc-title").value = state.doc.name;
+        syncDocTitle();
+        syncPlatformUi();
         renderCanvas(); renderTree(); renderProperties(); updateStatus();
         setLiveBadge();
       }
@@ -2214,6 +2503,247 @@
     });
     on("commit", (d) => finalizeLive(d && d.label));
     on("notice", (d) => { if (d && d.message) toast(d.message, !!d.error); });
+    on("canvas", (d) => {
+      if (!d || !d.canvas) return;
+      state.doc.canvas = Object.assign({}, state.doc.canvas, d.canvas);
+      applyCanvasStyle();
+      renderSelectionBox();
+    });
+    on("rename", (d) => {
+      if (!d || !d.name) return;
+      state.doc.name = d.name;
+      syncDocTitle();
+      const mn = $("#menu-project-name");
+      if (mn) mn.textContent = d.name;
+    });
+    on("reorder", (d) => {
+      if (!d || !Array.isArray(d.ids)) return;
+      liveEnsureBase();
+      const map = new Map(state.doc.nodes.map((n) => [n.id, n]));
+      const next = [];
+      d.ids.forEach((id) => { if (map.has(id)) { next.push(map.get(id)); map.delete(id); } });
+      map.forEach((n) => next.push(n));
+      state.doc.nodes = next;
+      liveTouch();
+      scheduleLiveRender([]);
+      renderTree();
+    });
+    on("ai", aiOnEvent);
+  }
+
+  /* ---------- Stitch-style AI panel: prompt -> design system -> sections drawn live ---------- */
+  const ai = { busy: false, kind: "", llm: { configured: false }, style: "", artKind: "" };
+  const AI_KIND_LABELS = { landing: "落地页", poster: "海报", app: "App 界面", dashboard: "数据面板", menu: "菜单", editorial: "专栏排版", brand: "品牌规范" };
+
+  function aiLog(kind, html) {
+    const box = $("#ai-log");
+    if (!box) return;
+    const glyphs = { done: "✓", error: "!", theme: "◐", section: "▸", op: "✎", think: "·" };
+    const row = document.createElement("div");
+    row.className = "ai-log-row " + kind;
+    row.innerHTML = '<span class="ai-bullet">' + (glyphs[kind] || "·") + '</span><span class="ai-txt">' + html + "</span>";
+    box.appendChild(row);
+    while (box.children.length > 90) box.removeChild(box.firstChild);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function aiSetBusy(busy, text) {
+    ai.busy = !!busy;
+    const run = $("#ai-run"), stop = $("#ai-stop"), prog = $("#ai-progress"), ptxt = $("#ai-progress-text"), rb = $("#ai-refine-btn");
+    if (run) run.disabled = ai.busy;
+    if (rb) rb.disabled = ai.busy;
+    if (stop) stop.hidden = !ai.busy;
+    if (prog) prog.hidden = !ai.busy;
+    if (ptxt && text) ptxt.textContent = text;
+    const dockBtn = document.querySelector('#dock [data-panel="ai"]');
+    if (dockBtn) dockBtn.classList.toggle("is-ai-busy", ai.busy);
+  }
+
+  function aiEngineText(llm) {
+    if (llm && llm.configured) return "引擎：" + llm.model + (llm.source === "env" ? " · 环境变量" : " · 已配置");
+    return "引擎：内置离线生成器 · 未配置 LLM";
+  }
+
+  async function aiRefreshStatus() {
+    let st = null;
+    try { st = await api("/api/ai/status"); } catch (e) { st = null; }
+    const label = $("#ai-engine-label");
+    if (!st) { if (label) label.textContent = "服务离线，无法生成"; return null; }
+    ai.llm = st.llm || ai.llm;
+    if (label) {
+      label.textContent = aiEngineText(st.llm);
+      label.classList.toggle("online", !!(st.llm && st.llm.configured));
+    }
+    const note = $("#ai-cfg-note");
+    if (note && st.llm) {
+      note.textContent = st.llm.configured
+        ? ("当前生效：" + st.llm.model + " @ " + st.llm.baseUrl + "（Key " + (st.llm.keyHint || "已保存") + "）")
+        : "未配置时使用内置离线设计引擎，同样边生成边画。";
+    }
+    if (st.busy) aiSetBusy(true, st.kind === "refine" ? "正在思考如何修改…" : (st.phase === "think" ? "正在理解需求…" : "正在逐块绘制…"));
+    else if (ai.busy) aiSetBusy(false);
+    return st;
+  }
+
+  async function renderAiPanel() {
+    hydrateIcons("#view-ai");
+    const target = $("#ai-target");
+    const info = currentPlatform();
+    if (target) target.textContent = "→ " + (info ? info.label : (state.doc.platform || "html"));
+    await aiRefreshStatus();
+  }
+
+  function aiSwatch(c) { return '<i class="ai-swatch" style="background:' + escHtml(c || "#cbd5e1") + '"></i>'; }
+
+  function aiOnEvent(d) {
+    if (!d || !d.type) return;
+    const t = d.type;
+    const box = $("#ai-log");
+    if (t === "start") {
+      ai.kind = d.kind || "generate";
+      if (ui.leftPanel !== "ai" || !ui.leftOpen) {
+        ui.leftPanel = "ai"; ui.leftOpen = true;
+        if (ui.leftW < 260) ui.leftW = 264;
+        applyUiState(); saveUiState();
+      }
+      if (box) box.innerHTML = "";
+      aiSetBusy(true, d.kind === "refine" ? "正在思考如何修改…" : (d.engine === "llm" ? "已连接 " + (d.model || "LLM") + "，等待输出…" : "内置生成引擎启动…"));
+      if (d.kind === "refine") {
+        aiLog("op", "微调指令：" + escHtml(d.instruction || ""));
+      } else {
+        aiLog("think", "开始生成 · " + (d.engine === "llm" ? "LLM " + escHtml(d.model || "") : "内置离线引擎") + (d.width ? " · 画布 " + d.width + "px" : "") + (d.artKind && AI_KIND_LABELS[d.artKind] ? " · 形态：" + AI_KIND_LABELS[d.artKind] : ""));
+        const ta = $("#ai-prompt");
+        if (ta && d.prompt && ta.value.trim() !== d.prompt) ta.value = d.prompt;
+        const dev = $("#ai-device");
+        if (dev && d.width) dev.value = String(d.width);
+      }
+      return;
+    }
+    if (t === "phase") {
+      if (d.text) aiLog("think", escHtml(d.text));
+      const pt = $("#ai-progress-text");
+      if (pt && d.text) pt.textContent = d.text;
+      return;
+    }
+    if (t === "theme") {
+      const th = d.theme || {};
+      aiLog("theme", aiSwatch(th.primary) + aiSwatch(th.accent) + aiSwatch(th.bg) + aiSwatch(th.text) +
+        " 艺术方向：<b>" + escHtml(th.name || th.style || "custom") + "</b> · 主色 " + escHtml(th.primary || "") + " · 圆角 " + escHtml(String(th.radius == null ? "?" : th.radius)) + "px" + (th.deco && th.deco !== "none" ? " · 装饰 " + escHtml(th.deco) : ""));
+      return;
+    }
+    if (t === "section") {
+      aiLog("section", "<b>" + escHtml(d.index + ". " + (d.label || d.stype)) + "</b>" + (d.title ? " " + escHtml(d.title) : "") + "<em>· " + escHtml(String(d.nodes || 0)) + " 个元素</em>");
+      const pt = $("#ai-progress-text");
+      if (pt) pt.textContent = "已绘制 " + d.index + " 个区块：" + (d.label || d.stype) + "…";
+      return;
+    }
+    if (t === "op") {
+      if (d.text) aiLog("op", escHtml(d.text));
+      const pt = $("#ai-progress-text");
+      if (pt && d.text) pt.textContent = d.text;
+      return;
+    }
+    if (t === "done") {
+      aiSetBusy(false);
+      if (d.kind === "refine") {
+        const msg = "微调完成 · 应用 " + (d.applied || 0) + " 条修改 · " + ((d.ms || 0) / 1000).toFixed(1) + "s";
+        aiLog("done", msg);
+        toast("AI 微调完成（Ctrl+Z 可整体撤销）");
+      } else {
+        const msg = "生成完成 · " + (d.sections || 0) + " 个区块 / " + (d.nodes || 0) + " 个元素 · " + ((d.ms || 0) / 1000).toFixed(1) + "s · Ctrl+Z 可整体撤销";
+        aiLog("done", msg);
+        toast("AI 生成完成 · " + (d.nodes || 0) + " 个元素（Ctrl+Z 可整体撤销）");
+      }
+      return;
+    }
+    if (t === "stopped") {
+      aiSetBusy(false);
+      aiLog("op", "已停止 · 保留已绘制部分（" + (d.nodes || 0) + " 个元素 / " + (d.sections || 0) + " 个区块）");
+      toast("已停止生成，已画出的部分保留在画布上");
+      return;
+    }
+    if (t === "error") {
+      aiSetBusy(false);
+      aiLog("error", "失败：" + escHtml(d.message || "未知错误"));
+      toast("AI 生成失败：" + (d.message || "未知错误"), true);
+    }
+  }
+
+  async function aiRunGenerate() {
+    if (ai.busy) return;
+    const ta = $("#ai-prompt");
+    const prompt = ta ? ta.value.trim() : "";
+    if (!prompt) { toast("先描述你想生成的界面，例如：精品手冲咖啡店官网，温暖治愈", true); if (ta) ta.focus(); return; }
+    const width = Number(($("#ai-device") || {}).value) || 1200;
+    const body = { prompt: prompt, width: width, platform: state.doc.platform || "html", engine: "auto" };
+    if (ai.style) body.style = ai.style;
+    if (ai.artKind && ai.artKind !== "auto") body.kind = ai.artKind;
+    try {
+      const r = await api("/api/ai/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (r && r.started) aiSetBusy(true, r.engine === "llm" ? "正在调用模型…" : "正在分析需求…");
+    } catch (e) { toast(e.message || "生成失败", true); }
+  }
+
+  async function aiRunRefine() {
+    if (ai.busy) return;
+    const input = $("#ai-refine-input");
+    const instruction = input ? input.value.trim() : "";
+    if (!instruction) { toast("输入修改意见，例如：把主色改成橙色", true); if (input) input.focus(); return; }
+    try {
+      const r = await api("/api/ai/refine", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ instruction: instruction, engine: "auto" }) });
+      if (r && r.started) { aiSetBusy(true, "正在理解修改意见…"); if (input) input.value = ""; }
+    } catch (e) { toast(e.message || "微调失败", true); }
+  }
+
+  function bindAi() {
+    const kinds = $("#ai-kinds");
+    if (kinds) kinds.addEventListener("click", (e) => {
+      const chip = e.target.closest(".ai-chip");
+      if (!chip) return;
+      $$("#ai-kinds .ai-chip").forEach((c) => c.classList.toggle("active", c === chip));
+      ai.artKind = chip.dataset.kind || "auto";
+    });
+    const styles = $("#ai-styles");
+    if (styles) styles.addEventListener("click", (e) => {
+      const chip = e.target.closest(".ai-chip");
+      if (!chip) return;
+      const on = !chip.classList.contains("active");
+      $$("#ai-styles .ai-chip").forEach((c) => c.classList.toggle("active", c === chip && on));
+      ai.style = on ? chip.dataset.style : "";
+    });
+    const run = $("#ai-run");
+    if (run) run.addEventListener("click", aiRunGenerate);
+    const stop = $("#ai-stop");
+    if (stop) stop.addEventListener("click", () => {
+      api("/api/ai/stop", { method: "POST" }).then((r) => { if (r && r.ok) toast("正在停止生成…"); }).catch((e) => toast(e.message, true));
+    });
+    const rb = $("#ai-refine-btn"), ri = $("#ai-refine-input");
+    if (rb) rb.addEventListener("click", aiRunRefine);
+    if (ri) ri.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); aiRunRefine(); } });
+    const sb = $("#ai-settings-btn"), sp = $("#ai-settings");
+    if (sb && sp) sb.addEventListener("click", () => { sp.hidden = !sp.hidden; hydrateIcons("#view-ai"); });
+    const cb = $("#ai-cfg-save");
+    if (cb) cb.addEventListener("click", async () => {
+      const body = {
+        baseUrl: ($("#ai-cfg-base") || {}).value || "",
+        apiKey: ($("#ai-cfg-key") || {}).value || "",
+        model: ($("#ai-cfg-model") || {}).value || ""
+      };
+      try {
+        const r = await api("/api/ai/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        if ($("#ai-cfg-key")) $("#ai-cfg-key").value = "";
+        toast(r.llm.configured ? "已保存模型设置：" + r.llm.model : "已保存，但配置还不完整（需要 Base URL、API Key、模型）", !r.llm.configured);
+        await aiRefreshStatus();
+      } catch (e) { toast("保存失败：" + e.message, true); }
+    });
+    const cc = $("#ai-cfg-clear");
+    if (cc) cc.addEventListener("click", async () => {
+      try {
+        await api("/api/ai/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clear: true }) });
+        toast("已清除 LLM 设置，将使用内置离线引擎");
+        await aiRefreshStatus();
+      } catch (e) { toast("清除失败：" + e.message, true); }
+    });
   }
 
   async function renderMcpPanel() {
@@ -2265,13 +2795,20 @@
       if (e.key === "]" || e.key === "}") { e.preventDefault(); doAction(e.shiftKey ? "front" : "forward"); return; }
       if (e.key === "[" || e.key === "{") { e.preventDefault(); doAction(e.shiftKey ? "back" : "backward"); return; }
     }
-    if (e.key === "Escape") { toggleLeft(false); return; }
+    if (e.key === "Escape") {
+      if (np.open) { closeNewProjectDialog(); e.preventDefault(); return; }
+      const menu = $("#main-menu");
+      if (menu && !menu.hidden) { closeMenu(); e.preventDefault(); return; }
+      toggleLeft(false); return;
+    }
     if (!e.ctrlKey && !e.metaKey && !e.altKey) {
       const k = e.key.toLowerCase();
       if (k === "a") { e.preventDefault(); setLeftPanel("components"); return; }
       if (k === "z") { e.preventDefault(); setLeftPanel("tree"); return; }
       if (k === "t") { e.preventDefault(); setLeftPanel("templates"); return; }
       if (k === "m") { e.preventDefault(); setLeftPanel("mcp"); return; }
+      if (k === "i") { e.preventDefault(); setLeftPanel("ai"); return; }
+      if (k === "n") { e.preventDefault(); openNewProjectDialog(); return; }
     }
     if (["Delete", "Backspace"].includes(e.key)) { e.preventDefault(); doAction("delete"); return; }
     if (state.selectedId && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
@@ -2296,6 +2833,7 @@
     try { const h = await api("/api/health"); $("#service-status").dataset.tip = "服务在线 · " + (h.port || "4310"); }
     catch (e) { $("#service-status").classList.add("offline"); $("#service-status").dataset.tip = "离线模式"; }
     connectLive();
+    aiRefreshStatus();
   }
 
   global.FKEditor = {

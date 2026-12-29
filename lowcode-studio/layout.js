@@ -166,7 +166,11 @@ function fitAncestors(doc, parentId) {
   for (let i = chain.length - 1; i >= 0; i--) {
     const c = chain[i];
     let bottom = 0;
-    (c.children || []).forEach((ch) => { bottom = Math.max(bottom, ch.y + hOf(ch)); });
+    (c.children || []).forEach((ch) => {
+      // purely decorative shapes (bleeding circles, grid lines…) are clipped by the section and never resize it
+      if (ch.attrs && ch.attrs["data-deco"]) return;
+      bottom = Math.max(bottom, ch.y + hOf(ch));
+    });
     if (!bottom) continue;
     const need = bottom + 16;
     if (c.h == null || need > c.h) c.h = Math.round(need);

@@ -290,6 +290,10 @@ function applyLocale(locale) {
         const key = el.getAttribute('data-i18n-placeholder');
         if (dict[key] !== undefined) el.setAttribute('placeholder', dict[key]);
       });
+      document.querySelectorAll('[data-locale]').forEach((btn) => {
+        btn.style.fontWeight = btn.dataset.locale === locale ? '700' : '400';
+        btn.style.borderColor = btn.dataset.locale === locale ? '#1d1d1f' : '#cbd5e1';
+      });
       document.documentElement.lang = locale;
     });
 }
@@ -339,10 +343,13 @@ def build_html_doc(doc: dict[str, Any], lang: str, locales: list[str], css_href:
     parts.append(body)
     if locales:
         controls = "".join(
-            f'<button type="button" data-locale="{esc_attr(l)}" style="position:fixed;right:16px;bottom:16px;z-index:9999;padding:6px 12px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer">{esc_attr(l)}</button>'
+            f'<button type="button" data-locale="{esc_attr(l)}" style="padding:6px 12px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer;font-size:12px">{esc_attr(l)}</button>'
             for l in locales
         )
-        parts.append('  <div id="fk-locale-bar">' + controls + "</div>")
+        parts.append(
+            '  <div id="fk-locale-bar" style="position:fixed;right:16px;bottom:16px;z-index:9999;display:flex;gap:6px">'
+            + controls + "</div>"
+        )
     if script_src:
         parts.append(f'  <script src="{script_src}"></script>')
     parts.extend(["</body>", "</html>", ""])
@@ -512,6 +519,8 @@ def generate(args: argparse.Namespace) -> Path:
         return CATALOG_PATH
 
     doc, src = load_document(args)
+    if args.title:
+        doc["name"] = args.title
     lang = args.lang.lower()
     if lang not in {"html", "vue", "react", "tsx", "svelte", "tailwind"}:
         raise ValueError(f"不支持的 --lang: {lang}")
