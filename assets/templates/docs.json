@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "key": "docs",
+  "name": "文档 / 帮助中心",
+  "category": "内容资讯",
+  "description": "顶部搜索栏 + 左侧文档目录 + 右侧正文与代码块 + 底部分页",
+  "canvas": { "width": 1280, "height": 900, "background": "#ffffff" },
+  "i18n": {
+    "zh-CN": { "brand": "Front Kits 文档", "search": "搜索文档…", "nav.guide": "使用指南", "nav.templates": "模板目录", "nav.api": "低代码 API", "nav.export": "多语言导出", "doc.title": "快速开始", "doc.p1": "Front Kits 提供多套常见网页布局模板，并内置独立的低代码可视化搭建服务。", "doc.h2": "启动低代码画板", "doc.code": "scripts/lowcode.sh start\n# 浏览器打开 http://127.0.0.1:4310", "doc.p2": "从左侧组件库长按拖出 HTML 元素，松开贴到画板；拖动时会出现锚点对齐线，自动吸附到画布中心或其他组件边缘。", "prev": "← 上一篇：介绍", "next": "下一篇：模板目录 →", "footer": "Front Kits · 让前端搭建更简单" },
+    "en-US": { "brand": "Front Kits Docs", "search": "Search docs…", "nav.guide": "Getting Started", "nav.templates": "Templates", "nav.api": "Low-Code API", "nav.export": "Multi-Language Export", "doc.title": "Quick Start", "doc.p1": "Front Kits ships with common web layout templates and a standalone low-code visual builder service.", "doc.h2": "Start the low-code canvas", "doc.code": "scripts/lowcode.sh start\n# Open http://127.0.0.1:4310", "doc.p2": "Long-press an HTML element in the left palette and drop it onto the canvas. Smart snap guides align it to the canvas center or sibling edges.", "prev": "← Previous: Introduction", "next": "Next: Templates →", "footer": "Front Kits · Simpler frontend building" }
+  },
+  "nodes": [
+    { "id": "docs-header", "tag": "header", "label": "文档顶栏", "x": 0, "y": 0, "w": 1280, "h": 68, "style": { "background": "#ffffff", "borderBottom": "1px solid #e2e8f0" }, "children": [
+      { "id": "docs-brand", "tag": "span", "label": "文档品牌", "text": "Front Kits 文档", "i18nKey": "brand", "x": 40, "y": 20, "w": 260, "h": 28, "style": { "fontSize": "17px", "fontWeight": "700", "color": "#0f172a" } },
+      { "id": "docs-search", "tag": "input", "label": "搜索框", "attrs": { "type": "search", "placeholder": "搜索文档…" }, "x": 860, "y": 18, "w": 380, "h": 34, "style": { "border": "1px solid #cbd5e1", "borderRadius": "8px", "padding": "0 12px", "boxSizing": "border-box", "fontSize": "13px" } }
+    ] },
+    { "id": "docs-side", "tag": "aside", "label": "文档目录", "x": 0, "y": 68, "w": 280, "h": 832, "style": { "background": "#f8fafc", "borderRight": "1px solid #e2e8f0" }, "children": [
+      { "id": "ds-nav", "tag": "nav", "label": "目录导航", "x": 24, "y": 32, "w": 232, "h": 280, "style": { "fontSize": "14px", "lineHeight": "2.4" }, "html": "<a href='#guide' style='display:block;color:#2563eb;font-weight:600;text-decoration:none'>使用指南</a><a href='#templates' style='display:block;color:#475569;text-decoration:none'>模板目录</a><a href='#api' style='display:block;color:#475569;text-decoration:none'>低代码 API</a><a href='#export' style='display:block;color:#475569;text-decoration:none'>多语言导出</a>" }
+    ] },
+    { "id": "docs-main", "tag": "article", "label": "正文", "x": 320, "y": 68, "w": 880, "h": 760, "children": [
+      { "id": "dm-h1", "tag": "h1", "label": "文档标题", "text": "快速开始", "i18nKey": "doc.title", "x": 0, "y": 24, "w": 880, "h": 48, "style": { "fontSize": "34px", "fontWeight": "800", "color": "#0f172a", "margin": "0" } },
+      { "id": "dm-p1", "tag": "p", "label": "正文段落", "text": "Front Kits 提供多套常见网页布局模板，并内置独立的低代码可视化搭建服务。", "i18nKey": "doc.p1", "x": 0, "y": 92, "w": 880, "h": 48, "style": { "fontSize": "16px", "color": "#334155", "lineHeight": "1.8", "margin": "0" } },
+      { "id": "dm-h2", "tag": "h2", "label": "小节标题", "text": "启动低代码画板", "i18nKey": "doc.h2", "x": 0, "y": 168, "w": 880, "h": 38, "style": { "fontSize": "22px", "fontWeight": "700", "color": "#0f172a", "margin": "0" } },
+      { "id": "dm-pre", "tag": "pre", "label": "代码块", "x": 0, "y": 222, "w": 880, "h": 96, "style": { "background": "#0f172a", "color": "#e2e8f0", "borderRadius": "10px", "padding": "18px 22px", "boxSizing": "border-box", "fontSize": "13px", "overflow": "auto", "margin": "0" },
+        "html": "<code>scripts/lowcode.sh start\n# 浏览器打开 http://127.0.0.1:4310</code>"
+      },
+      { "id": "dm-p2", "tag": "p", "label": "正文段落 2", "text": "从左侧组件库长按拖出 HTML 元素，松开贴到画板；拖动时会出现锚点对齐线，自动吸附到画布中心或其他组件边缘。", "i18nKey": "doc.p2", "x": 0, "y": 346, "w": 880, "h": 62, "style": { "fontSize": "16px", "color": "#334155", "lineHeight": "1.8", "margin": "0" } },
+      { "id": "dm-pager", "tag": "nav", "label": "上下篇", "x": 0, "y": 660, "w": 880, "h": 48, "style": { "display": "flex", "justifyContent": "space-between", "borderTop": "1px solid #e2e8f0", "paddingTop": "16px" }, "html": "<a href='#prev' style='color:#2563eb;text-decoration:none;font-size:14px'>← 上一篇：介绍</a><a href='#next' style='color:#2563eb;text-decoration:none;font-size:14px'>下一篇：模板目录 →</a>"
+      }
+    ] },
+    { "id": "docs-footer", "tag": "footer", "label": "页脚", "x": 0, "y": 852, "w": 1280, "h": 48, "style": { "background": "#f8fafc", "borderTop": "1px solid #e2e8f0", "color": "#94a3b8" }, "children": [
+      { "id": "df-text", "tag": "p", "label": "页脚文字", "text": "Front Kits · 让前端搭建更简单", "i18nKey": "footer", "x": 440, "y": 14, "w": 400, "h": 22, "style": { "fontSize": "12px", "textAlign": "center", "margin": "0" } }
+    ] }
+  ]
+}

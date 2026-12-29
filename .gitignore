@@ -1,0 +1,24 @@
+# dependencies
+node_modules/
+__pycache__/
+*.pyc
+
+# runtime / build artifacts
+.runtime/
+lowcode-studio/.runtime/
+lowcode-studio/data/
+lowcode-studio/exports/
+lowcode-studio/node_modules/
+output/
+dist/
+exports/
+front-kits.zip
+front-kits-skill.zip
+*.log
+
+# local tooling
+.workbuddy/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

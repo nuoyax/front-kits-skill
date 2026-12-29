@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "key": "admin",
+  "name": "后台管理框架",
+  "category": "管理系统",
+  "description": "左侧固定菜单 + 顶部面包屑栏 + 统计卡片 + 数据表格",
+  "canvas": { "width": 1440, "height": 900, "background": "#f1f5f9" },
+  "i18n": {
+    "zh-CN": {
+      "brand": "管理控制台",
+      "menu.dashboard": "概览",
+      "menu.users": "用户管理",
+      "menu.orders": "订单中心",
+      "menu.settings": "系统设置",
+      "top.title": "运营概览",
+      "top.user": "管理员",
+      "kpi1.label": "今日访问",
+      "kpi1.value": "24,850",
+      "kpi2.label": "新增用户",
+      "kpi2.value": "1,286",
+      "kpi3.label": "成交订单",
+      "kpi3.value": "392",
+      "table.title": "最近订单",
+      "footer.text": "后台管理系统 · 2026"
+    },
+    "en-US": {
+      "brand": "Admin Console",
+      "menu.dashboard": "Overview",
+      "menu.users": "Users",
+      "menu.orders": "Orders",
+      "menu.settings": "Settings",
+      "top.title": "Operations Overview",
+      "top.user": "Administrator",
+      "kpi1.label": "Visits Today",
+      "kpi1.value": "24,850",
+      "kpi2.label": "New Users",
+      "kpi2.value": "1,286",
+      "kpi3.label": "Orders",
+      "kpi3.value": "392",
+      "table.title": "Recent Orders",
+      "footer.text": "Admin Console · 2026"
+    }
+  },
+  "nodes": [
+    {
+      "id": "sidebar", "tag": "aside", "label": "侧边栏", "x": 0, "y": 0, "w": 240, "h": 900,
+      "style": { "background": "#0f172a", "color": "#e2e8f0" },
+      "children": [
+        { "id": "sb-brand", "tag": "h2", "label": "系统名称", "text": "管理控制台", "i18nKey": "brand", "x": 24, "y": 26, "w": 192, "h": 32, "style": { "fontSize": "19px", "color": "#ffffff", "margin": "0" } },
+        { "id": "sb-nav", "tag": "nav", "label": "侧边菜单", "x": 12, "y": 96, "w": 216, "h": 240, "children": [
+          { "id": "sb-m1", "tag": "a", "label": "菜单-概览", "text": "▦  概览", "i18nKey": "menu.dashboard", "attrs": { "href": "#dashboard" }, "x": 0, "y": 0, "w": 216, "h": 44, "style": { "display": "block", "padding": "12px 18px", "boxSizing": "border-box", "background": "#1e293b", "color": "#ffffff", "borderRadius": "8px", "textDecoration": "none", "fontSize": "14px" } },
+          { "id": "sb-m2", "tag": "a", "label": "菜单-用户", "text": "👤  用户管理", "i18nKey": "menu.users", "attrs": { "href": "#users" }, "x": 0, "y": 56, "w": 216, "h": 44, "style": { "display": "block", "padding": "12px 18px", "boxSizing": "border-box", "color": "#cbd5e1", "borderRadius": "8px", "textDecoration": "none", "fontSize": "14px" } },
+          { "id": "sb-m3", "tag": "a", "label": "菜单-订单", "text": "📦  订单中心", "i18nKey": "menu.orders", "attrs": { "href": "#orders" }, "x": 0, "y": 112, "w": 216, "h": 44, "style": { "display": "block", "padding": "12px 18px", "boxSizing": "border-box", "color": "#cbd5e1", "borderRadius": "8px", "textDecoration": "none", "fontSize": "14px" } },
+          { "id": "sb-m4", "tag": "a", "label": "菜单-设置", "text": "⚙  系统设置", "i18nKey": "menu.settings", "attrs": { "href": "#settings" }, "x": 0, "y": 168, "w": 216, "h": 44, "style": { "display": "block", "padding": "12px 18px", "boxSizing": "border-box", "color": "#cbd5e1", "borderRadius": "8px", "textDecoration": "none", "fontSize": "14px" } }
+        ] }
+      ]
+    },
+    {
+      "id": "topbar", "tag": "header", "label": "顶部栏", "x": 240, "y": 0, "w": 1200, "h": 72,
+      "style": { "background": "#ffffff", "borderBottom": "1px solid #e2e8f0" },
+      "children": [
+        { "id": "tb-title", "tag": "h1", "label": "页面标题", "text": "运营概览", "i18nKey": "top.title", "x": 32, "y": 20, "w": 300, "h": 32, "style": { "fontSize": "20px", "fontWeight": "700", "color": "#0f172a", "margin": "0" } },
+        { "id": "tb-user", "tag": "span", "label": "用户信息", "text": "管理员  ·  2026/12/29", "i18nKey": "top.user", "x": 980, "y": 24, "w": 188, "h": 24, "style": { "fontSize": "13px", "color": "#64748b", "textAlign": "right" } }
+      ]
+    },
+    {
+      "id": "kpi1", "tag": "div", "label": "指标卡 1", "x": 272, "y": 104, "w": 360, "h": 120,
+      "style": { "background": "#ffffff", "borderRadius": "12px", "border": "1px solid #e2e8f0", "padding": "20px", "boxSizing": "border-box" },
+      "children": [
+        { "id": "k1-label", "tag": "p", "label": "指标名", "text": "今日访问", "i18nKey": "kpi1.label", "x": 20, "y": 20, "w": 320, "h": 22, "style": { "fontSize": "13px", "color": "#64748b", "margin": "0" } },
+        { "id": "k1-value", "tag": "strong", "label": "指标值", "text": "24,850", "i18nKey": "kpi1.value", "x": 20, "y": 52, "w": 320, "h": 44, "style": { "fontSize": "32px", "color": "#0f172a" } }
+      ]
+    },
+    {
+      "id": "kpi2", "tag": "div", "label": "指标卡 2", "x": 656, "y": 104, "w": 360, "h": 120,
+      "style": { "background": "#ffffff", "borderRadius": "12px", "border": "1px solid #e2e8f0", "padding": "20px", "boxSizing": "border-box" },
+      "children": [
+        { "id": "k2-label", "tag": "p", "label": "指标名", "text": "新增用户", "i18nKey": "kpi2.label", "x": 20, "y": 20, "w": 320, "h": 22, "style": { "fontSize": "13px", "color": "#64748b", "margin": "0" } },
+        { "id": "k2-value", "tag": "strong", "label": "指标值", "text": "1,286", "i18nKey": "kpi2.value", "x": 20, "y": 52, "w": 320, "h": 44, "style": { "fontSize": "32px", "color": "#2563eb" } }
+      ]
+    },
+    {
+      "id": "kpi3", "tag": "div", "label": "指标卡 3", "x": 1040, "y": 104, "w": 368, "h": 120,
+      "style": { "background": "#ffffff", "borderRadius": "12px", "border": "1px solid #e2e8f0", "padding": "20px", "boxSizing": "border-box" },
+      "children": [
+        { "id": "k3-label", "tag": "p", "label": "指标名", "text": "成交订单", "i18nKey": "kpi3.label", "x": 20, "y": 20, "w": 328, "h": 22, "style": { "fontSize": "13px", "color": "#64748b", "margin": "0" } },
+        { "id": "k3-value", "tag": "strong", "label": "指标值", "text": "392", "i18nKey": "kpi3.value", "x": 20, "y": 52, "w": 328, "h": 44, "style": { "fontSize": "32px", "color": "#16a34a" } }
+      ]
+    },
+    {
+      "id": "table-card", "tag": "section", "label": "数据表格区", "x": 272, "y": 256, "w": 1136, "h": 580,
+      "style": { "background": "#ffffff", "borderRadius": "12px", "border": "1px solid #e2e8f0", "padding": "24px", "boxSizing": "border-box" },
+      "children": [
+        { "id": "table-title", "tag": "h2", "label": "表格标题", "text": "最近订单", "i18nKey": "table.title", "x": 24, "y": 24, "w": 400, "h": 30, "style": { "fontSize": "17px", "fontWeight": "700", "color": "#0f172a", "margin": "0" } },
+        { "id": "orders-table", "tag": "table", "label": "订单表格", "x": 24, "y": 76, "w": 1088, "h": 180,
+          "style": { "width": "100%", "borderCollapse": "collapse", "fontSize": "14px" },
+          "html": "<thead><tr style='background:#f8fafc'><th style='padding:12px;text-align:left;color:#64748b'>订单编号</th><th style='padding:12px;text-align:left;color:#64748b'>客户名称</th><th style='padding:12px;text-align:left;color:#64748b'>金额</th><th style='padding:12px;text-align:left;color:#64748b'>状态</th></tr></thead><tbody><tr style='border-bottom:1px solid #f1f5f9'><td style='padding:12px'>#ORD-20261229-001</td><td style='padding:12px'>星河科技有限公司</td><td style='padding:12px'>¥ 12,800.00</td><td style='padding:12px;color:#16a34a'>已完成</td></tr><tr style='border-bottom:1px solid #f1f5f9'><td style='padding:12px'>#ORD-20261229-002</td><td style='padding:12px'>云帆设计工作室</td><td style='padding:12px'>¥ 6,400.00</td><td style='padding:12px;color:#d97706'>处理中</td></tr><tr><td style='padding:12px'>#ORD-20261229-003</td><td style='padding:12px'>启明信息技术</td><td style='padding:12px'>¥ 3,200.00</td><td style='padding:12px;color:#16a34a'>已完成</td></tr></tbody>"
+        }
+      ]
+    }
+  ]
+}

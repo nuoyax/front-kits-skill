@@ -1,0 +1,18 @@
+{
+  "name": "front-kits-lowcode-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Front Kits standalone zero-dependency low-code visual builder service",
+  "main": "server.js",
+  "scripts": {
+    "start": "node cli.js start",
+    "stop": "node cli.js stop",
+    "restart": "node cli.js restart",
+    "status": "node cli.js status",
+    "dev": "node server.js",
+    "mcp": "node mcp.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

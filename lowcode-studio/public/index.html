@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Front Kits · 低代码画板</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">FK</span></div>
+
+    <div class="top-group">
+      <label class="tb-select" data-tip="布局模板">
+        <span data-icon="layout" data-size="15"></span>
+        <select id="template-select" title="一键载入默认布局模板"></select>
+      </label>
+      <label class="tb-select" data-tip="导出语言">
+        <span data-icon="code" data-size="15"></span>
+        <select id="export-lang" title="导出目标语言">
+          <option value="html">HTML / CSS</option>
+          <option value="vue">Vue 3</option>
+          <option value="react">React JSX</option>
+          <option value="tsx">React TSX</option>
+          <option value="svelte">Svelte</option>
+          <option value="tailwind">Tailwind CSS</option>
+        </select>
+      </label>
+      <label class="tb-select" data-tip="打开已保存项目">
+        <span data-icon="json" data-size="15"></span>
+        <select id="project-select" title="打开已保存项目"></select>
+      </label>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" class="icon-btn" id="undo-btn" data-icon="undo" data-tip="撤销 (Ctrl+Z)"></button>
+      <button type="button" class="icon-btn" id="redo-btn" data-icon="redo" data-tip="重做 (Ctrl+Y)"></button>
+      <span class="sep"></span>
+      <button type="button" class="icon-btn active" id="grid-toggle" data-icon="gridDot" data-tip="显示网格"></button>
+      <button type="button" class="icon-btn active" id="snap-toggle" data-icon="magnet" data-tip="锚点线智能吸附"></button>
+      <select id="zoom-select" class="zoom" title="画布缩放">
+        <option value="0.5">50%</option>
+        <option value="0.75">75%</option>
+        <option value="1" selected>100%</option>
+      </select>
+      <span class="sep"></span>
+      <button type="button" class="icon-btn" id="preview-btn" data-icon="eye" data-tip="预览"></button>
+      <button type="button" class="icon-btn" id="cmd-btn" data-icon="terminal" data-tip="复制命令行生成多语言工程"></button>
+      <button type="button" class="icon-btn" id="export-json-btn" data-icon="json" data-tip="导出 JSON"></button>
+      <button type="button" class="icon-btn" id="export-code-btn" data-icon="code" data-tip="导出代码" data-primary="1"></button>
+      <button type="button" class="icon-btn" id="save-btn" data-icon="save" data-tip="保存 (Ctrl+S)" data-success="1"></button>
+      <span class="sep"></span>
+      <button type="button" class="icon-btn active" id="left-toggle" data-icon="panelLeft" data-tip="展开 / 收起左侧面板 (Ctrl+B)"></button>
+      <button type="button" class="icon-btn active" id="right-toggle" data-icon="panelRight" data-tip="展开 / 收起属性面板 (Ctrl+Shift+B)"></button>
+    </div>
+
+    <div class="top-status"><span class="dot" id="service-status" data-tip="服务连接中…"></span><span id="status" data-tip="保存状态">就绪</span></div>
+  </header>
+
+  <div class="layout" id="layout">
+    <nav class="dock" id="dock">
+      <button type="button" class="dock-btn active" data-panel="components" data-icon="grid" data-tip="组件库 (A)"></button>
+      <button type="button" class="dock-btn" data-panel="tree" data-icon="layers" data-tip="元素结构 (Z)"></button>
+      <button type="button" class="dock-btn" data-panel="templates" data-icon="layout" data-tip="布局模板 (T)"></button>
+      <button type="button" class="dock-btn" data-panel="mcp" data-icon="plug" data-tip="MCP 实时绘制 (M)"></button>
+      <div class="dock-spacer"></div>
+      <button type="button" class="dock-btn" data-action="shortcuts" data-icon="keyboard" data-tip="快捷键"></button>
+      <button type="button" class="dock-btn" data-action="collapse" data-icon="chevronLeft" data-tip="收起左侧栏"></button>
+    </nav>
+
+    <aside class="side-panel" id="left-panel">
+      <div class="side-head">
+        <span class="side-title" id="side-title"></span>
+        <button type="button" class="icon-btn" id="left-collapse" data-icon="chevronLeft" data-tip="收起"></button>
+      </div>
+
+      <div class="side-body" id="view-components">
+        <div class="palette-search">
+          <span class="search-ico" data-icon="search" data-size="15"></span>
+          <input type="text" id="palette-search" placeholder="搜索标签 / 名称" autocomplete="off" />
+          <button type="button" class="search-clear" id="search-clear" data-icon="close" data-size="13" data-tip="清空"></button>
+        </div>
+        <div class="palette-bar">
+          <button type="button" class="icon-btn active" id="view-grid" data-icon="grid" data-tip="图标视图"></button>
+          <button type="button" class="icon-btn" id="view-list" data-icon="list" data-tip="列表视图"></button>
+          <span class="bar-spacer"></span>
+          <button type="button" class="icon-btn" id="groups-toggle" data-icon="collapse" data-tip="展开 / 收起全部分组"></button>
+        </div>
+        <div class="palette" id="palette"></div>
+      </div>
+
+      <div class="side-body" id="view-tree" hidden>
+        <div class="tree-head">
+          <span data-icon="layers" data-size="14"></span><span id="tree-count"></span>
+          <span class="bar-spacer"></span>
+          <button type="button" class="icon-btn tree-tool" id="tree-expand" data-icon="expand" data-tip="展开全部层级"></button>
+          <button type="button" class="icon-btn tree-tool" id="tree-collapse" data-icon="collapse" data-tip="收起全部层级"></button>
+        </div>
+        <div class="tree" id="tree"></div>
+      </div>
+
+      <div class="side-body" id="view-templates" hidden>
+        <div class="tpl-grid" id="left-templates"></div>
+      </div>
+
+      <div class="side-body" id="view-mcp" hidden>
+        <div class="mcp-panel">
+          <div class="mcp-row">
+            <span class="mcp-dot" id="mcp-dot"></span>
+            <span class="mcp-state" id="mcp-state">检查实时通道…</span>
+            <span class="bar-spacer"></span>
+            <button type="button" class="icon-btn" id="mcp-refresh" data-icon="redo" data-tip="刷新状态与配置"></button>
+          </div>
+          <div class="mcp-sec">
+            <div class="mcp-label">HTTP MCP 端点 <button type="button" class="mcp-copy" data-copy="http" data-icon="copy" data-size="12" data-tip="复制地址"></button></div>
+            <code class="mcp-code" id="mcp-http">—</code>
+          </div>
+          <div class="mcp-sec">
+            <div class="mcp-label">stdio 客户端配置 <button type="button" class="mcp-copy" data-copy="stdio" data-icon="copy" data-size="12" data-tip="复制 JSON 配置"></button></div>
+            <pre class="mcp-pre" id="mcp-stdio"></pre>
+          </div>
+          <div class="mcp-actions">
+            <button type="button" class="mcp-btn" id="mcp-demo"><span data-icon="play" data-size="13"></span><span>演示实时绘制</span></button>
+          </div>
+          <div class="mcp-sec">
+            <div class="mcp-label">MCP 工具 <span class="mcp-count" id="mcp-tool-count">0</span></div>
+            <div class="mcp-tools" id="mcp-tools"></div>
+          </div>
+          <div class="mcp-hint">LLM 通过 MCP 逐个调用 <code>canvas_add_node</code> 时，画布会按顺序逐笔“画”出每个元素并实时布局；<code>canvas_commit</code> 收拢为一步撤销（Ctrl+Z）。</div>
+        </div>
+      </div>
+    </aside>
+
+    <button type="button" class="edge-handle edge-left" id="left-reopen" data-icon="chevronRight" data-tip="展开左侧栏"></button>
+
+    <main class="workspace">
+      <div class="workspace-bar">
+        <span class="ws-ico" data-icon="frame" data-size="15"></span>
+        <input type="text" id="doc-title" readonly title="页面名称" />
+        <span class="sel-tag" id="sel-tag" hidden></span>
+        <span class="live-badge" id="live-badge" hidden><i></i><b>AI 实时绘制中</b><span id="live-count"></span></span>
+        <span class="bar-spacer"></span>
+        <span class="ws-info" data-tip="灰色虚线框=元素边界 · 蓝色虚线=悬停 · 琥珀色虚线=父级容器 · 蓝色实线=当前选中 · 长按组件拖入画板 · 双击改文本 · 方向键微调 · Delete 删除" data-icon="info"></span>
+      </div>
+      <div class="canvas-viewport" id="canvas-viewport">
+        <div class="canvas-scaler" id="canvas-scaler">
+          <div class="canvas" id="canvas">
+            <div class="nodes-layer" id="nodes-layer"></div>
+            <div class="layer-bar" id="layer-bar" hidden></div>
+            <div class="guides" id="guides"></div>
+            <div class="preview-box" id="preview-box"></div>
+            <div class="ancestor-boxes" id="ancestor-boxes"></div>
+            <div class="selection-box" id="selection-box">
+              <i class="handle nw" data-handle="nw"></i>
+              <i class="handle n" data-handle="n"></i>
+              <i class="handle ne" data-handle="ne"></i>
+              <i class="handle e" data-handle="e"></i>
+              <i class="handle se" data-handle="se"></i>
+              <i class="handle s" data-handle="s"></i>
+              <i class="handle sw" data-handle="sw"></i>
+              <i class="handle w" data-handle="w"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="workspace-footer">
+        <span data-icon="save" data-size="14"></span>
+        <input type="text" id="project-name" placeholder="项目名（留空使用页面名称）" />
+        <span class="bar-spacer"></span>
+        <span id="element-count" class="muted"></span>
+      </div>
+    </main>
+
+    <aside class="props-panel" id="props-panel">
+      <div class="prop-tabs">
+        <button type="button" class="prop-tab active" data-tab="basic" data-icon="sliders" data-tip="属性"></button>
+        <button type="button" class="prop-tab" data-tab="style" data-icon="styleCss" data-tip="样式"></button>
+        <button type="button" class="prop-tab" data-tab="canvas" data-icon="frame" data-tip="画布"></button>
+        <span class="bar-spacer"></span>
+        <button type="button" class="icon-btn" id="right-collapse" data-icon="chevronRight" data-tip="收起属性面板"></button>
+      </div>
+      <div class="prop-body">
+        <div class="prop-empty" id="prop-empty">点击元素以编辑属性</div>
+        <div class="prop-content" id="prop-content" style="display:none">
+          <div class="prop-pane active" data-pane="basic" id="pane-basic"></div>
+          <div class="prop-pane" data-pane="style" id="pane-style"></div>
+          <div class="prop-pane" data-pane="canvas" id="pane-canvas"></div>
+          <div class="prop-actions" id="prop-actions"></div>
+        </div>
+      </div>
+    </aside>
+    <button type="button" class="edge-handle edge-right" id="right-reopen" data-icon="chevronLeft" data-tip="展开属性面板"></button>
+  </div>
+
+  <div class="fk-tip" id="fk-tip" hidden></div>
+  <div class="toast" id="toast"></div>
+  <script src="icons.js"></script>
+  <script src="elements.js"></script>
+  <script src="exporter.js"></script>
+  <script src="editor.js"></script>
+</body>
+</html>

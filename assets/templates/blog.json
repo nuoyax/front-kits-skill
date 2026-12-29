@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "key": "blog",
+  "name": "博客 / 文章页",
+  "category": "内容资讯",
+  "description": "顶部导航 + 文章主栏 + 侧栏 + 评论表单 + 页脚",
+  "canvas": { "width": 1200, "height": 1100, "background": "#ffffff" },
+  "i18n": {
+    "zh-CN": { "brand": "墨迹博客", "nav.home": "首页", "nav.archive": "归档", "nav.about": "关于", "article.title": "如何用低代码思路快速搭建前端页面", "article.meta": "作者：陈默 · 2026 年 12 月 29 日 · 阅读 8 分钟", "article.h2": "一、从模板开始，而不是空白画布", "article.p1": "面对空白画布时，最耗时的往往不是写代码，而是决定页面结构。准备几套经过验证的常见布局模板，可以把启动成本降到接近零。", "article.p2": "模板提供骨架，低代码画板负责微调：拖拽元素、对齐锚点、编辑属性，最后导出为目标框架代码。", "aside.author": "关于作者", "aside.author.desc": "前端工程师，关注工程效率与可视化开发工具。", "aside.toc": "文章目录", "comment.title": "发表评论", "comment.submit": "提交评论", "footer.text": "© 2026 墨迹博客 · 使用 Front Kits 生成" },
+    "en-US": { "brand": "Ink Blog", "nav.home": "Home", "nav.archive": "Archive", "nav.about": "About", "article.title": "Building Frontend Pages Fast with Low-Code Thinking", "article.meta": "By Chen Mo · Dec 29, 2026 · 8 min read", "article.h2": "1. Start from templates, not a blank canvas", "article.p1": "The slowest part of a blank canvas is usually deciding the structure. A handful of proven layout templates cuts startup time to nearly zero.", "article.p2": "Templates provide the skeleton; the low-code canvas handles fine-tuning: drag elements, snap to guides, edit properties, then export to your framework.", "aside.author": "About the author", "aside.author.desc": "Frontend engineer focused on productivity and visual tooling.", "aside.toc": "Table of contents", "comment.title": "Leave a comment", "comment.submit": "Post comment", "footer.text": "© 2026 Ink Blog · Generated with Front Kits" }
+  },
+  "nodes": [
+    { "id": "blog-header", "tag": "header", "label": "博客顶栏", "x": 0, "y": 0, "w": 1200, "h": 72, "style": { "background": "#ffffff", "borderBottom": "1px solid #e2e8f0" }, "children": [
+      { "id": "blog-brand", "tag": "span", "label": "站点名", "text": "墨迹博客", "i18nKey": "brand", "x": 60, "y": 20, "w": 180, "h": 32, "style": { "fontSize": "20px", "fontWeight": "800", "color": "#0f172a" } },
+      { "id": "blog-nav", "tag": "nav", "label": "导航", "x": 820, "y": 24, "w": 320, "h": 24, "style": { "display": "flex", "gap": "28px" }, "children": [
+        { "id": "bn1", "tag": "a", "label": "首页", "text": "首页", "i18nKey": "nav.home", "attrs": { "href": "#" }, "x": 0, "y": 0, "w": 56, "h": 24, "style": { "fontSize": "14px", "color": "#334155", "textDecoration": "none" } },
+        { "id": "bn2", "tag": "a", "label": "归档", "text": "归档", "i18nKey": "nav.archive", "attrs": { "href": "#archive" }, "x": 84, "y": 0, "w": 56, "h": 24, "style": { "fontSize": "14px", "color": "#334155", "textDecoration": "none" } },
+        { "id": "bn3", "tag": "a", "label": "关于", "text": "关于", "i18nKey": "nav.about", "attrs": { "href": "#about" }, "x": 168, "y": 0, "w": 56, "h": 24, "style": { "fontSize": "14px", "color": "#334155", "textDecoration": "none" } }
+      ] }
+    ] },
+    { "id": "article", "tag": "article", "label": "文章主栏", "x": 60, "y": 108, "w": 780, "h": 900, "style": { "background": "#ffffff" }, "children": [
+      { "id": "art-h1", "tag": "h1", "label": "文章标题", "text": "如何用低代码思路快速搭建前端页面", "i18nKey": "article.title", "x": 0, "y": 0, "w": 780, "h": 56, "style": { "fontSize": "34px", "fontWeight": "800", "color": "#0f172a", "lineHeight": "1.3", "margin": "0" } },
+      { "id": "art-meta", "tag": "p", "label": "文章元信息", "text": "作者：陈默 · 2026 年 12 月 29 日 · 阅读 8 分钟", "i18nKey": "article.meta", "x": 0, "y": 72, "w": 780, "h": 26, "style": { "fontSize": "13px", "color": "#94a3b8", "margin": "0" } },
+      { "id": "art-cover", "tag": "div", "label": "封面图占位", "text": "封面图片 / Cover Image", "x": 0, "y": 118, "w": 780, "h": 240, "style": { "background": "linear-gradient(120deg,#dbeafe,#ede9fe)", "borderRadius": "12px", "color": "#475569", "fontSize": "15px", "display": "flex", "alignItems": "center", "justifyContent": "center" } },
+      { "id": "art-h2", "tag": "h2", "label": "小节标题", "text": "一、从模板开始，而不是空白画布", "i18nKey": "article.h2", "x": 0, "y": 392, "w": 780, "h": 36, "style": { "fontSize": "22px", "fontWeight": "700", "color": "#0f172a", "margin": "0" } },
+      { "id": "art-p1", "tag": "p", "label": "正文 1", "text": "面对空白画布时，最耗时的往往不是写代码，而是决定页面结构。准备几套经过验证的常见布局模板，可以把启动成本降到接近零。", "i18nKey": "article.p1", "x": 0, "y": 444, "w": 780, "h": 62, "style": { "fontSize": "16px", "color": "#334155", "lineHeight": "1.85", "margin": "0" } },
+      { "id": "art-p2", "tag": "p", "label": "正文 2", "text": "模板提供骨架，低代码画板负责微调：拖拽元素、对齐锚点、编辑属性，最后导出为目标框架代码。", "i18nKey": "article.p2", "x": 0, "y": 520, "w": 780, "h": 62, "style": { "fontSize": "16px", "color": "#334155", "lineHeight": "1.85", "margin": "0" } },
+      { "id": "comment-box", "tag": "form", "label": "评论表单", "x": 0, "y": 636, "w": 780, "h": 220, "style": { "background": "#f8fafc", "border": "1px solid #e2e8f0", "borderRadius": "12px", "padding": "24px", "boxSizing": "border-box" }, "children": [
+        { "id": "cm-title", "tag": "h3", "label": "表单标题", "text": "发表评论", "i18nKey": "comment.title", "x": 24, "y": 22, "w": 300, "h": 26, "style": { "fontSize": "16px", "fontWeight": "700", "margin": "0" } },
+        { "id": "cm-input", "tag": "textarea", "label": "评论输入框", "attrs": { "placeholder": "写下你的想法…", "rows": "3" }, "x": 24, "y": 62, "w": 732, "h": 92, "style": { "width": "100%", "border": "1px solid #cbd5e1", "borderRadius": "8px", "padding": "12px", "boxSizing": "border-box", "fontSize": "14px" } },
+        { "id": "cm-submit", "tag": "button", "label": "提交按钮", "text": "提交评论", "i18nKey": "comment.submit", "attrs": { "type": "submit" }, "x": 24, "y": 168, "w": 120, "h": 36, "style": { "background": "#0f172a", "color": "#ffffff", "border": "none", "borderRadius": "8px", "fontSize": "14px", "cursor": "pointer" } }
+      ] }
+    ] },
+    { "id": "blog-aside", "tag": "aside", "label": "侧栏", "x": 876, "y": 108, "w": 264, "h": 640, "children": [
+      { "id": "author-card", "tag": "div", "label": "作者卡片", "x": 0, "y": 0, "w": 264, "h": 180, "style": { "background": "#f8fafc", "border": "1px solid #e2e8f0", "borderRadius": "12px", "padding": "20px", "boxSizing": "border-box" }, "children": [
+        { "id": "au-title", "tag": "h3", "label": "标题", "text": "关于作者", "i18nKey": "aside.author", "x": 20, "y": 20, "w": 224, "h": 24, "style": { "fontSize": "15px", "fontWeight": "700", "margin": "0" } },
+        { "id": "au-desc", "tag": "p", "label": "简介", "text": "前端工程师，关注工程效率与可视化开发工具。", "i18nKey": "aside.author.desc", "x": 20, "y": 56, "w": 224, "h": 60, "style": { "fontSize": "13px", "color": "#64748b", "lineHeight": "1.7", "margin": "0" } }
+      ] },
+      { "id": "toc-card", "tag": "nav", "label": "目录卡片", "x": 0, "y": 204, "w": 264, "h": 220, "style": { "background": "#f8fafc", "border": "1px solid #e2e8f0", "borderRadius": "12px", "padding": "20px", "boxSizing": "border-box" }, "children": [
+        { "id": "toc-title", "tag": "h3", "label": "标题", "text": "文章目录", "i18nKey": "aside.toc", "x": 20, "y": 20, "w": 224, "h": 24, "style": { "fontSize": "15px", "fontWeight": "700", "margin": "0" } },
+        { "id": "toc-list", "tag": "ul", "label": "目录列表", "x": 20, "y": 56, "w": 224, "h": 140, "style": { "listStyle": "none", "padding": "0", "margin": "0", "fontSize": "13px", "color": "#475569", "lineHeight": "2.2" }, "html": "<li><a href='#s1' style='color:#2563eb;text-decoration:none'>一、从模板开始</a></li><li><a href='#s2' style='color:#475569;text-decoration:none'>二、拖拽与智能对齐</a></li><li><a href='#s3' style='color:#475569;text-decoration:none'>三、多框架导出</a></li>" }
+      ] }
+    ] },
+    { "id": "blog-footer", "tag": "footer", "label": "页脚", "x": 0, "y": 1032, "w": 1200, "h": 68, "style": { "background": "#0f172a", "color": "#94a3b8" }, "children": [
+      { "id": "bf-text", "tag": "p", "label": "版权", "text": "© 2026 墨迹博客 · 使用 Front Kits 生成", "i18nKey": "footer.text", "x": 300, "y": 22, "w": 600, "h": 24, "style": { "fontSize": "13px", "textAlign": "center", "margin": "0" } }
+    ] }
+  ]
+}

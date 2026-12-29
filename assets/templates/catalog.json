@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "defaultTemplate": "landing",
+  "templates": [
+    {
+      "key": "landing",
+      "name": "企业官网着陆页",
+      "category": "营销展示",
+      "description": "顶部导航 + Hero 主视觉 + 三栏特性卡片 + CTA + 页脚，适合产品官网与活动页。",
+      "canvas": { "width": 1200, "height": 960 },
+      "file": "landing.json"
+    },
+    {
+      "key": "admin",
+      "name": "后台管理框架",
+      "category": "管理系统",
+      "description": "左侧固定菜单 + 顶部面包屑栏 + 统计卡片 + 数据表格，适合中后台系统。",
+      "canvas": { "width": 1440, "height": 900 },
+      "file": "admin.json"
+    },
+    {
+      "key": "dashboard",
+      "name": "数据看板",
+      "category": "管理系统",
+      "description": "顶部指标卡 + 双图表占位 + 最近动态列表，适合运营与监控大屏。",
+      "canvas": { "width": 1440, "height": 900 },
+      "file": "dashboard.json"
+    },
+    {
+      "key": "blog",
+      "name": "博客 / 文章页",
+      "category": "内容资讯",
+      "description": "顶部导航 + 文章主栏 + 右侧作者与目录侧栏 + 评论表单 + 页脚。",
+      "canvas": { "width": 1200, "height": 1100 },
+      "file": "blog.json"
+    },
+    {
+      "key": "portfolio",
+      "name": "作品集卡片网格",
+      "category": "个人展示",
+      "description": "个人介绍头部 + 标签筛选 + 2×2 作品卡片网格 + 联系区。",
+      "canvas": { "width": 1200, "height": 1080 },
+      "file": "portfolio.json"
+    },
+    {
+      "key": "login",
+      "name": "登录 / 注册页",
+      "category": "表单认证",
+      "description": "左右分栏：品牌展示区 + 居中登录表单（含输入框、复选框、按钮、链接）。",
+      "canvas": { "width": 1200, "height": 720 },
+      "file": "login.json"
+    },
+    {
+      "key": "docs",
+      "name": "文档 / 帮助中心",
+      "category": "内容资讯",
+      "description": "顶部搜索栏 + 左侧文档目录 + 右侧正文与代码块 + 底部上一篇下一篇。",
+      "canvas": { "width": 1280, "height": 900 },
+      "file": "docs.json"
+    }
+  ]
+}

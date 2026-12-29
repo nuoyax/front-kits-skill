@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "key": "login",
+  "name": "登录 / 注册页",
+  "category": "表单认证",
+  "description": "左右分栏：品牌展示区 + 登录表单（label / input / checkbox / button / a）",
+  "canvas": { "width": 1200, "height": 720, "background": "#ffffff" },
+  "i18n": {
+    "zh-CN": { "brand": "NOVA CLOUD", "slogan": "让每一次构建都更轻盈", "slogan.desc": "统一账号，连接你的所有项目与团队。", "title": "欢迎回来", "subtitle": "请输入账号和密码继续", "label.email": "邮箱地址", "label.password": "密码", "remember": "记住我", "forgot": "忘记密码？", "submit": "登录", "register": "还没有账号？立即注册" },
+    "en-US": { "brand": "NOVA CLOUD", "slogan": "Make every build lighter", "slogan.desc": "One account for all your projects and teams.", "title": "Welcome back", "subtitle": "Enter your email and password to continue", "label.email": "Email address", "label.password": "Password", "remember": "Remember me", "forgot": "Forgot password?", "submit": "Sign in", "register": "No account yet? Sign up" }
+  },
+  "nodes": [
+    { "id": "login-left", "tag": "section", "label": "品牌展示区", "x": 0, "y": 0, "w": 540, "h": 720, "style": { "background": "linear-gradient(150deg,#1e3a8a,#4f46e5)", "color": "#ffffff" }, "children": [
+      { "id": "ll-brand", "tag": "span", "label": "品牌", "text": "NOVA CLOUD", "i18nKey": "brand", "x": 56, "y": 56, "w": 300, "h": 32, "style": { "fontSize": "20px", "fontWeight": "800", "letterSpacing": "1px" } },
+      { "id": "ll-slogan", "tag": "h1", "label": "主标语", "text": "让每一次构建都更轻盈", "i18nKey": "slogan", "x": 56, "y": 280, "w": 428, "h": 88, "style": { "fontSize": "34px", "fontWeight": "800", "lineHeight": "1.35", "margin": "0" } },
+      { "id": "ll-desc", "tag": "p", "label": "副标语", "text": "统一账号，连接你的所有项目与团队。", "i18nKey": "slogan.desc", "x": 56, "y": 390, "w": 428, "h": 52, "style": { "fontSize": "15px", "color": "#c7d2fe", "lineHeight": "1.7", "margin": "0" } }
+    ] },
+    { "id": "login-right", "tag": "section", "label": "表单区", "x": 540, "y": 0, "w": 660, "h": 720, "style": { "background": "#ffffff" }, "children": [
+      { "id": "form", "tag": "form", "label": "登录表单", "x": 90, "y": 130, "w": 480, "h": 460, "attrs": { "id": "login-form" }, "children": [
+        { "id": "l-title", "tag": "h2", "label": "表单标题", "text": "欢迎回来", "i18nKey": "title", "x": 0, "y": 0, "w": 480, "h": 42, "style": { "fontSize": "28px", "fontWeight": "800", "color": "#0f172a", "margin": "0" } },
+        { "id": "l-sub", "tag": "p", "label": "表单说明", "text": "请输入账号和密码继续", "i18nKey": "subtitle", "x": 0, "y": 52, "w": 480, "h": 26, "style": { "fontSize": "14px", "color": "#64748b", "margin": "0" } },
+        { "id": "l-label1", "tag": "label", "label": "邮箱标签", "text": "邮箱地址", "i18nKey": "label.email", "attrs": { "for": "email" }, "x": 0, "y": 112, "w": 480, "h": 24, "style": { "fontSize": "13px", "fontWeight": "600", "color": "#334155" } },
+        { "id": "l-input1", "tag": "input", "label": "邮箱输入", "attrs": { "type": "email", "id": "email", "name": "email", "placeholder": "you@example.com" }, "x": 0, "y": 144, "w": 480, "h": 46, "style": { "width": "100%", "border": "1px solid #cbd5e1", "borderRadius": "8px", "padding": "0 14px", "boxSizing": "border-box", "fontSize": "14px" } },
+        { "id": "l-label2", "tag": "label", "label": "密码标签", "text": "密码", "i18nKey": "label.password", "attrs": { "for": "password" }, "x": 0, "y": 214, "w": 480, "h": 24, "style": { "fontSize": "13px", "fontWeight": "600", "color": "#334155" } },
+        { "id": "l-input2", "tag": "input", "label": "密码输入", "attrs": { "type": "password", "id": "password", "name": "password", "placeholder": "••••••••" }, "x": 0, "y": 246, "w": 480, "h": 46, "style": { "width": "100%", "border": "1px solid #cbd5e1", "borderRadius": "8px", "padding": "0 14px", "boxSizing": "border-box", "fontSize": "14px" } },
+        { "id": "l-remember", "tag": "label", "label": "记住我", "x": 0, "y": 314, "w": 200, "h": 24, "style": { "fontSize": "13px", "color": "#475569" }, "children": [
+          { "id": "l-checkbox", "tag": "input", "label": "复选框", "attrs": { "type": "checkbox", "name": "remember" }, "x": 0, "y": 3, "w": 16, "h": 16, "style": {} },
+          { "id": "l-remember-text", "tag": "span", "label": "记住我文案", "text": "记住我", "i18nKey": "remember", "x": 24, "y": 0, "w": 100, "h": 22, "style": { "fontSize": "13px" } }
+        ] },
+        { "id": "l-forgot", "tag": "a", "label": "忘记密码", "text": "忘记密码？", "i18nKey": "forgot", "attrs": { "href": "#reset" }, "x": 360, "y": 314, "w": 120, "h": 24, "style": { "fontSize": "13px", "color": "#2563eb", "textAlign": "right", "textDecoration": "none" } },
+        { "id": "l-submit", "tag": "button", "label": "登录按钮", "text": "登录", "i18nKey": "submit", "attrs": { "type": "submit" }, "x": 0, "y": 362, "w": 480, "h": 48, "style": { "width": "100%", "background": "#2563eb", "color": "#ffffff", "border": "none", "borderRadius": "8px", "fontSize": "15px", "fontWeight": "600", "cursor": "pointer" } },
+        { "id": "l-register", "tag": "a", "label": "注册链接", "text": "还没有账号？立即注册", "i18nKey": "register", "attrs": { "href": "#register" }, "x": 100, "y": 428, "w": 280, "h": 24, "style": { "fontSize": "13px", "color": "#64748b", "textAlign": "center", "textDecoration": "none" } }
+      ] }
+    ] }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "key": "landing",
+  "name": "企业官网着陆页",
+  "category": "营销展示",
+  "description": "顶部导航 + Hero 主视觉 + 三栏特性卡片 + CTA + 页脚",
+  "canvas": { "width": 1200, "height": 960, "background": "#ffffff" },
+  "i18n": {
+    "zh-CN": {
+      "brand": "NOVA STUDIO",
+      "nav.features": "产品特性",
+      "nav.cases": "客户案例",
+      "nav.pricing": "价格方案",
+      "nav.login": "登录",
+      "hero.badge": "全新 2.0 版本现已发布",
+      "hero.title": "用更少的时间，构建更好的前端",
+      "hero.desc": "多套精心设计的布局模板，搭配可视化低代码画板，从灵感到上线只需几分钟。",
+      "hero.primary": "免费开始使用",
+      "hero.secondary": "查看演示",
+      "feature1.title": "模板开箱即用",
+      "feature1.desc": "覆盖官网、后台、博客、看板等常见布局，一键生成多框架代码。",
+      "feature2.title": "拖拽自由编排",
+      "feature2.desc": "支持全部 HTML 元素，锚点线自动对齐，所见即所得。",
+      "feature3.title": "多语言多框架",
+      "feature3.desc": "输出 HTML / Vue / React / TSX / Svelte / Tailwind，内置 i18n 词典。",
+      "cta.title": "准备好加速你的下一个项目了吗？",
+      "cta.button": "立即体验",
+      "footer.text": "© 2026 NOVA STUDIO · 保留所有权利"
+    },
+    "en-US": {
+      "brand": "NOVA STUDIO",
+      "nav.features": "Features",
+      "nav.cases": "Showcase",
+      "nav.pricing": "Pricing",
+      "nav.login": "Sign in",
+      "hero.badge": "Version 2.0 is now available",
+      "hero.title": "Build better frontends in less time",
+      "hero.desc": "Carefully crafted layout templates plus a visual low-code canvas — from idea to launch in minutes.",
+      "hero.primary": "Get started free",
+      "hero.secondary": "Watch demo",
+      "feature1.title": "Templates ready to go",
+      "feature1.desc": "Landing pages, admin panels, blogs and dashboards generated in one click.",
+      "feature2.title": "Drag & align",
+      "feature2.desc": "Every HTML element with smart snap guides and WYSIWYG editing.",
+      "feature3.title": "Any stack, any language",
+      "feature3.desc": "Export HTML / Vue / React / TSX / Svelte / Tailwind with i18n dictionaries.",
+      "cta.title": "Ready to speed up your next project?",
+      "cta.button": "Try it now",
+      "footer.text": "© 2026 NOVA STUDIO · All rights reserved"
+    }
+  },
+  "nodes": [
+    {
+      "id": "header",
+      "tag": "header",
+      "label": "顶部导航",
+      "x": 0, "y": 0, "w": 1200, "h": 72,
+      "attrs": { "class": "site-header" },
+      "style": { "background": "#0f172a", "color": "#f8fafc", "display": "flex", "alignItems": "center", "justifyContent": "space-between", "padding": "0 40px", "boxSizing": "border-box" },
+      "children": [
+        { "id": "brand", "tag": "span", "label": "品牌名", "text": "NOVA STUDIO", "i18nKey": "brand", "x": 40, "y": 22, "w": 200, "h": 28, "style": { "fontSize": "20px", "fontWeight": "700", "letterSpacing": "1px", "color": "#ffffff" } },
+        { "id": "nav", "tag": "nav", "label": "导航菜单", "x": 420, "y": 22, "w": 520, "h": 28, "style": { "display": "flex", "gap": "32px", "alignItems": "center" }, "children": [
+          { "id": "nav1", "tag": "a", "label": "链接-特性", "text": "产品特性", "i18nKey": "nav.features", "attrs": { "href": "#features" }, "x": 0, "y": 0, "w": 80, "h": 24, "style": { "color": "#cbd5e1", "fontSize": "14px", "textDecoration": "none" } },
+          { "id": "nav2", "tag": "a", "label": "链接-案例", "text": "客户案例", "i18nKey": "nav.cases", "attrs": { "href": "#cases" }, "x": 112, "y": 0, "w": 80, "h": 24, "style": { "color": "#cbd5e1", "fontSize": "14px", "textDecoration": "none" } },
+          { "id": "nav3", "tag": "a", "label": "链接-价格", "text": "价格方案", "i18nKey": "nav.pricing", "attrs": { "href": "#pricing" }, "x": 224, "y": 0, "w": 80, "h": 24, "style": { "color": "#cbd5e1", "fontSize": "14px", "textDecoration": "none" } },
+          { "id": "nav4", "tag": "a", "label": "链接-登录", "text": "登录", "i18nKey": "nav.login", "attrs": { "href": "#login" }, "x": 336, "y": 0, "w": 48, "h": 24, "style": { "color": "#cbd5e1", "fontSize": "14px", "textDecoration": "none" } }
+        ] },
+        { "id": "nav-cta", "tag": "button", "label": "导航按钮", "text": "免费试用", "attrs": { "type": "button" }, "x": 1040, "y": 20, "w": 120, "h": 34, "style": { "background": "#3b82f6", "color": "#ffffff", "border": "none", "borderRadius": "8px", "fontSize": "14px", "cursor": "pointer" } }
+      ]
+    },
+    {
+      "id": "hero",
+      "tag": "section",
+      "label": "Hero 主视觉",
+      "x": 0, "y": 72, "w": 1200, "h": 380,
+      "attrs": { "class": "hero" },
+      "style": { "background": "linear-gradient(135deg,#eff6ff 0%,#eef2ff 50%,#f5f3ff 100%)", "textAlign": "center" },
+      "children": [
+        { "id": "hero-badge", "tag": "span", "label": "版本标签", "text": "全新 2.0 版本现已发布", "i18nKey": "hero.badge", "x": 470, "y": 48, "w": 260, "h": 30, "style": { "display": "inline-block", "background": "#dbeafe", "color": "#1d4ed8", "borderRadius": "999px", "fontSize": "13px", "lineHeight": "30px", "fontWeight": "600" } },
+        { "id": "hero-title", "tag": "h1", "label": "主标题", "text": "用更少的时间，构建更好的前端", "i18nKey": "hero.title", "x": 140, "y": 102, "w": 920, "h": 64, "style": { "fontSize": "46px", "fontWeight": "800", "color": "#0f172a", "margin": "0", "lineHeight": "1.25", "textAlign": "center" } },
+        { "id": "hero-desc", "tag": "p", "label": "副标题", "text": "多套精心设计的布局模板，搭配可视化低代码画板，从灵感到上线只需几分钟。", "i18nKey": "hero.desc", "x": 220, "y": 190, "w": 760, "h": 56, "style": { "fontSize": "17px", "color": "#475569", "lineHeight": "1.7", "margin": "0", "textAlign": "center" } },
+        { "id": "hero-btn-primary", "tag": "button", "label": "主按钮", "text": "免费开始使用", "i18nKey": "hero.primary", "attrs": { "type": "button" }, "x": 430, "y": 278, "w": 170, "h": 46, "style": { "background": "#2563eb", "color": "#ffffff", "border": "none", "borderRadius": "10px", "fontSize": "16px", "fontWeight": "600", "cursor": "pointer" } },
+        { "id": "hero-btn-secondary", "tag": "button", "label": "次按钮", "text": "查看演示", "i18nKey": "hero.secondary", "attrs": { "type": "button" }, "x": 618, "y": 278, "w": 150, "h": 46, "style": { "background": "#ffffff", "color": "#1e293b", "border": "1px solid #cbd5e1", "borderRadius": "10px", "fontSize": "16px", "cursor": "pointer" } }
+      ]
+    },
+    {
+      "id": "features",
+      "tag": "section",
+      "label": "特性区",
+      "x": 0, "y": 452, "w": 1200, "h": 320,
+      "attrs": { "id": "features" },
+      "style": { "background": "#ffffff" },
+      "children": [
+        { "id": "feature-title", "tag": "h2", "label": "区块标题", "text": "为什么选择我们", "x": 60, "y": 32, "w": 1080, "h": 40, "style": { "fontSize": "28px", "fontWeight": "700", "color": "#0f172a", "margin": "0", "textAlign": "center" } },
+        { "id": "card1", "tag": "article", "label": "特性卡片 1", "x": 60, "y": 104, "w": 340, "h": 180, "style": { "background": "#f8fafc", "border": "1px solid #e2e8f0", "borderRadius": "14px", "padding": "24px", "boxSizing": "border-box" }, "children": [
+          { "id": "c1-icon", "tag": "div", "label": "图标块", "text": "⚡", "x": 24, "y": 24, "w": 44, "h": 44, "style": { "background": "#dbeafe", "borderRadius": "10px", "fontSize": "22px", "lineHeight": "44px", "textAlign": "center" } },
+          { "id": "c1-title", "tag": "h3", "label": "卡片标题", "text": "模板开箱即用", "i18nKey": "feature1.title", "x": 24, "y": 86, "w": 292, "h": 28, "style": { "fontSize": "18px", "fontWeight": "700", "color": "#0f172a", "margin": "0" } },
+          { "id": "c1-desc", "tag": "p", "label": "卡片描述", "text": "覆盖官网、后台、博客、看板等常见布局，一键生成多框架代码。", "i18nKey": "feature1.desc", "x": 24, "y": 122, "w": 292, "h": 48, "style": { "fontSize": "14px", "color": "#64748b", "lineHeight": "1.6", "margin": "0" } }
+        ] },
+        { "id": "card2", "tag": "article", "label": "特性卡片 2", "x": 430, "y": 104, "w": 340, "h": 180, "style": { "background": "#f8fafc", "border": "1px solid #e2e8f0", "borderRadius": "14px", "padding": "24px", "boxSizing": "border-box" }, "children": [
+          { "id": "c2-icon", "tag": "div", "label": "图标块", "text": "🧩", "x": 24, "y": 24, "w": 44, "h": 44, "style": { "background": "#ede9fe", "borderRadius": "10px", "fontSize": "22px", "lineHeight": "44px", "textAlign": "center" } },
+          { "id": "c2-title", "tag": "h3", "label": "卡片标题", "text": "拖拽自由编排", "i18nKey": "feature2.title", "x": 24, "y": 86, "w": 292, "h": 28, "style": { "fontSize": "18px", "fontWeight": "700", "color": "#0f172a", "margin": "0" } },
+          { "id": "c2-desc", "tag": "p", "label": "卡片描述", "text": "支持全部 HTML 元素，锚点线自动对齐，所见即所得。", "i18nKey": "feature2.desc", "x": 24, "y": 122, "w": 292, "h": 48, "style": { "fontSize": "14px", "color": "#64748b", "lineHeight": "1.6", "margin": "0" } }
+        ] },
+        { "id": "card3", "tag": "article", "label": "特性卡片 3", "x": 800, "y": 104, "w": 340, "h": 180, "style": { "background": "#f8fafc", "border": "1px solid #e2e8f0", "borderRadius": "14px", "padding": "24px", "boxSizing": "border-box" }, "children": [
+          { "id": "c3-icon", "tag": "div", "label": "图标块", "text": "🌐", "x": 24, "y": 24, "w": 44, "h": 44, "style": { "background": "#dcfce7", "borderRadius": "10px", "fontSize": "22px", "lineHeight": "44px", "textAlign": "center" } },
+          { "id": "c3-title", "tag": "h3", "label": "卡片标题", "text": "多语言多框架", "i18nKey": "feature3.title", "x": 24, "y": 86, "w": 292, "h": 28, "style": { "fontSize": "18px", "fontWeight": "700", "color": "#0f172a", "margin": "0" } },
+          { "id": "c3-desc", "tag": "p", "label": "卡片描述", "text": "输出 HTML / Vue / React / TSX / Svelte / Tailwind，内置 i18n 词典。", "i18nKey": "feature3.desc", "x": 24, "y": 122, "w": 292, "h": 48, "style": { "fontSize": "14px", "color": "#64748b", "lineHeight": "1.6", "margin": "0" } }
+        ] }
+      ]
+    },
+    {
+      "id": "cta",
+      "tag": "section",
+      "label": "行动号召",
+      "x": 0, "y": 772, "w": 1200, "h": 120,
+      "style": { "background": "#2563eb", "color": "#ffffff", "textAlign": "center" },
+      "children": [
+        { "id": "cta-title", "tag": "h2", "label": "CTA 标题", "text": "准备好加速你的下一个项目了吗？", "i18nKey": "cta.title", "x": 200, "y": 24, "w": 620, "h": 40, "style": { "fontSize": "26px", "margin": "0", "color": "#ffffff" } },
+        { "id": "cta-btn", "tag": "button", "label": "CTA 按钮", "text": "立即体验", "i18nKey": "cta.button", "attrs": { "type": "button" }, "x": 860, "y": 30, "w": 140, "h": 44, "style": { "background": "#ffffff", "color": "#2563eb", "border": "none", "borderRadius": "8px", "fontSize": "15px", "fontWeight": "700", "cursor": "pointer" } }
+      ]
+    },
+    {
+      "id": "footer",
+      "tag": "footer",
+      "label": "页脚",
+      "x": 0, "y": 892, "w": 1200, "h": 68,
+      "style": { "background": "#0f172a", "color": "#94a3b8", "textAlign": "center" },
+      "children": [
+        { "id": "footer-text", "tag": "p", "label": "版权信息", "text": "© 2026 NOVA STUDIO · 保留所有权利", "i18nKey": "footer.text", "x": 300, "y": 22, "w": 600, "h": 24, "style": { "fontSize": "13px", "margin": "0" } }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "key": "portfolio",
+  "name": "作品集卡片网格",
+  "category": "个人展示",
+  "description": "个人介绍头部 + 标签筛选 + 2×2 作品卡片网格 + 联系区",
+  "canvas": { "width": 1200, "height": 1080, "background": "#fafafa" },
+  "i18n": {
+    "zh-CN": { "name": "林知遥 · 前端设计与开发", "bio": "专注界面设计、交互体验与工程化落地，欢迎交流合作。", "tab.all": "全部", "tab.web": "网页", "tab.system": "系统", "tab.brand": "品牌", "contact.title": "有想法？一起聊聊", "contact.btn": "发送邮件", "footer": "© 2026 林知遥" },
+    "en-US": { "name": "Zhiyao Lin · Frontend Design & Dev", "bio": "Focused on interface design, interaction and engineering. Open for collaboration.", "tab.all": "All", "tab.web": "Web", "tab.system": "Systems", "tab.brand": "Brand", "contact.title": "Have an idea? Let's talk", "contact.btn": "Send email", "footer": "© 2026 Zhiyao Lin" }
+  },
+  "nodes": [
+    { "id": "pf-hero", "tag": "header", "label": "个人介绍", "x": 0, "y": 0, "w": 1200, "h": 240, "style": { "background": "#18181b", "color": "#ffffff" }, "children": [
+      { "id": "pf-avatar", "tag": "div", "label": "头像占位", "text": "LZ", "x": 80, "y": 60, "w": 100, "h": 100, "style": { "background": "#3b82f6", "borderRadius": "50%", "fontSize": "36px", "fontWeight": "700", "display": "flex", "alignItems": "center", "justifyContent": "center" } },
+      { "id": "pf-name", "tag": "h1", "label": "姓名标题", "text": "林知遥 · 前端设计与开发", "i18nKey": "name", "x": 220, "y": 70, "w": 700, "h": 48, "style": { "fontSize": "32px", "fontWeight": "800", "margin": "0" } },
+      { "id": "pf-bio", "tag": "p", "label": "个人简介", "text": "专注界面设计、交互体验与工程化落地，欢迎交流合作。", "i18nKey": "bio", "x": 220, "y": 132, "w": 760, "h": 32, "style": { "fontSize": "15px", "color": "#a1a1aa", "margin": "0" } }
+    ] },
+    { "id": "pf-tabs", "tag": "nav", "label": "筛选标签", "x": 80, "y": 272, "w": 1040, "h": 44, "style": { "display": "flex", "gap": "12px" }, "children": [
+      { "id": "tab1", "tag": "button", "label": "标签-全部", "text": "全部", "i18nKey": "tab.all", "attrs": { "type": "button" }, "x": 0, "y": 0, "w": 76, "h": 38, "style": { "background": "#18181b", "color": "#ffffff", "border": "none", "borderRadius": "999px", "fontSize": "13px", "cursor": "pointer" } },
+      { "id": "tab2", "tag": "button", "label": "标签-网页", "text": "网页", "i18nKey": "tab.web", "attrs": { "type": "button" }, "x": 88, "y": 0, "w": 76, "h": 38, "style": { "background": "#ffffff", "color": "#52525b", "border": "1px solid #e4e4e7", "borderRadius": "999px", "fontSize": "13px", "cursor": "pointer" } },
+      { "id": "tab3", "tag": "button", "label": "标签-系统", "text": "系统", "i18nKey": "tab.system", "attrs": { "type": "button" }, "x": 176, "y": 0, "w": 76, "h": 38, "style": { "background": "#ffffff", "color": "#52525b", "border": "1px solid #e4e4e7", "borderRadius": "999px", "fontSize": "13px", "cursor": "pointer" } },
+      { "id": "tab4", "tag": "button", "label": "标签-品牌", "text": "品牌", "i18nKey": "tab.brand", "attrs": { "type": "button" }, "x": 264, "y": 0, "w": 76, "h": 38, "style": { "background": "#ffffff", "color": "#52525b", "border": "1px solid #e4e4e7", "borderRadius": "999px", "fontSize": "13px", "cursor": "pointer" } }
+    ] },
+    { "id": "work1", "tag": "article", "label": "作品卡片 1", "x": 80, "y": 344, "w": 504, "h": 250, "style": { "background": "#ffffff", "border": "1px solid #e4e4e7", "borderRadius": "14px", "overflow": "hidden" }, "children": [
+      { "id": "w1-img", "tag": "div", "label": "作品封面", "text": "01 / SaaS Landing", "x": 0, "y": 0, "w": 504, "h": 170, "style": { "background": "linear-gradient(135deg,#bfdbfe,#c7d2fe)", "color": "#1e3a8a", "fontSize": "18px", "fontWeight": "600", "display": "flex", "alignItems": "center", "justifyContent": "center" } },
+      { "id": "w1-title", "tag": "h3", "label": "作品名", "text": "星云 SaaS 官网改版", "x": 20, "y": 190, "w": 460, "h": 26, "style": { "fontSize": "16px", "fontWeight": "700", "color": "#18181b", "margin": "0" } },
+      { "id": "w1-tag", "tag": "span", "label": "分类", "text": "网页设计 · 2026", "x": 20, "y": 218, "w": 460, "h": 20, "style": { "fontSize": "12px", "color": "#71717a" } }
+    ] },
+    { "id": "work2", "tag": "article", "label": "作品卡片 2", "x": 616, "y": 344, "w": 504, "h": 250, "style": { "background": "#ffffff", "border": "1px solid #e4e4e7", "borderRadius": "14px", "overflow": "hidden" }, "children": [
+      { "id": "w2-img", "tag": "div", "label": "作品封面", "text": "02 / Admin System", "x": 0, "y": 0, "w": 504, "h": 170, "style": { "background": "linear-gradient(135deg,#bbf7d0,#a7f3d0)", "color": "#065f46", "fontSize": "18px", "fontWeight": "600", "display": "flex", "alignItems": "center", "justifyContent": "center" } },
+      { "id": "w2-title", "tag": "h3", "label": "作品名", "text": "供应链运营后台", "x": 20, "y": 190, "w": 460, "h": 26, "style": { "fontSize": "16px", "fontWeight": "700", "color": "#18181b", "margin": "0" } },
+      { "id": "w2-tag", "tag": "span", "label": "分类", "text": "系统设计 · 2026", "x": 20, "y": 218, "w": 460, "h": 20, "style": { "fontSize": "12px", "color": "#71717a" } }
+    ] },
+    { "id": "work3", "tag": "article", "label": "作品卡片 3", "x": 80, "y": 620, "w": 504, "h": 250, "style": { "background": "#ffffff", "border": "1px solid #e4e4e7", "borderRadius": "14px", "overflow": "hidden" }, "children": [
+      { "id": "w3-img", "tag": "div", "label": "作品封面", "text": "03 / Brand Identity", "x": 0, "y": 0, "w": 504, "h": 170, "style": { "background": "linear-gradient(135deg,#fde68a,#fbcfe8)", "color": "#9d174d", "fontSize": "18px", "fontWeight": "600", "display": "flex", "alignItems": "center", "justifyContent": "center" } },
+      { "id": "w3-title", "tag": "h3", "label": "作品名", "text": "青禾品牌视觉规范", "x": 20, "y": 190, "w": 460, "h": 26, "style": { "fontSize": "16px", "fontWeight": "700", "color": "#18181b", "margin": "0" } },
+      { "id": "w3-tag", "tag": "span", "label": "分类", "text": "品牌设计 · 2025", "x": 20, "y": 218, "w": 460, "h": 20, "style": { "fontSize": "12px", "color": "#71717a" } }
+    ] },
+    { "id": "work4", "tag": "article", "label": "作品卡片 4", "x": 616, "y": 620, "w": 504, "h": 250, "style": { "background": "#ffffff", "border": "1px solid #e4e4e7", "borderRadius": "14px", "overflow": "hidden" }, "children": [
+      { "id": "w4-img", "tag": "div", "label": "作品封面", "text": "04 / Data Viz", "x": 0, "y": 0, "w": 504, "h": 170, "style": { "background": "linear-gradient(135deg,#ddd6fe,#bfdbfe)", "color": "#5b21b6", "fontSize": "18px", "fontWeight": "600", "display": "flex", "alignItems": "center", "justifyContent": "center" } },
+      { "id": "w4-title", "tag": "h3", "label": "作品名", "text": "城市交通数据大屏", "x": 20, "y": 190, "w": 460, "h": 26, "style": { "fontSize": "16px", "fontWeight": "700", "color": "#18181b", "margin": "0" } },
+      { "id": "w4-tag", "tag": "span", "label": "分类", "text": "可视化 · 2025", "x": 20, "y": 218, "w": 460, "h": 20, "style": { "fontSize": "12px", "color": "#71717a" } }
+    ] },
+    { "id": "pf-contact", "tag": "section", "label": "联系区", "x": 0, "y": 910, "w": 1200, "h": 120, "style": { "background": "#18181b", "color": "#ffffff" }, "children": [
+      { "id": "pf-ct", "tag": "h2", "label": "联系标题", "text": "有想法？一起聊聊", "i18nKey": "contact.title", "x": 100, "y": 42, "w": 500, "h": 36, "style": { "fontSize": "24px", "margin": "0" } },
+      { "id": "pf-cb", "tag": "a", "label": "联系按钮", "text": "发送邮件 →", "i18nKey": "contact.btn", "attrs": { "href": "mailto:hello@example.com" }, "x": 880, "y": 38, "w": 200, "h": 44, "style": { "background": "#ffffff", "color": "#18181b", "borderRadius": "8px", "display": "block", "textAlign": "center", "lineHeight": "44px", "fontSize": "15px", "fontWeight": "600", "textDecoration": "none" } }
+    ] },
+    { "id": "pf-footer", "tag": "footer", "label": "页脚", "x": 0, "y": 1030, "w": 1200, "h": 50, "style": { "background": "#f4f4f5", "color": "#71717a" }, "children": [
+      { "id": "pf-ft", "tag": "p", "label": "版权", "text": "© 2026 林知遥", "i18nKey": "footer", "x": 500, "y": 14, "w": 200, "h": 22, "style": { "fontSize": "12px", "textAlign": "center", "margin": "0" } }
+    ] }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "key": "dashboard",
+  "name": "数据看板",
+  "category": "管理系统",
+  "description": "顶部指标卡 + 双图表占位 + 最近动态列表",
+  "canvas": { "width": 1440, "height": 900, "background": "#f8fafc" },
+  "i18n": {
+    "zh-CN": { "title": "实时数据看板", "date": "数据更新于 2026-12-29 18:00", "k1": "总营收", "k2": "活跃用户", "k3": "转化率", "k4": "客单价", "chart1": "近 7 日趋势", "chart2": "流量来源", "activity": "最近动态" },
+    "en-US": { "title": "Live Dashboard", "date": "Updated 2026-12-29 18:00", "k1": "Revenue", "k2": "Active Users", "k3": "Conversion", "k4": "Avg Order", "chart1": "7-Day Trend", "chart2": "Traffic Sources", "activity": "Recent Activity" }
+  },
+  "nodes": [
+    { "id": "dash-top", "tag": "header", "label": "看板顶栏", "x": 0, "y": 0, "w": 1440, "h": 72, "style": { "background": "#ffffff", "borderBottom": "1px solid #e2e8f0" }, "children": [
+      { "id": "dash-h1", "tag": "h1", "label": "标题", "text": "实时数据看板", "i18nKey": "title", "x": 40, "y": 20, "w": 320, "h": 32, "style": { "fontSize": "21px", "fontWeight": "700", "color": "#0f172a", "margin": "0" } },
+      { "id": "dash-date", "tag": "span", "label": "更新时间", "text": "数据更新于 2026-12-29 18:00", "i18nKey": "date", "x": 1120, "y": 25, "w": 280, "h": 24, "style": { "fontSize": "13px", "color": "#64748b", "textAlign": "right" } }
+    ] },
+    { "id": "k1", "tag": "div", "label": "KPI 1", "x": 40, "y": 104, "w": 324, "h": 116, "style": { "background": "#ffffff", "border": "1px solid #e2e8f0", "borderRadius": "12px", "padding": "20px", "boxSizing": "border-box" }, "children": [
+      { "id": "k1t", "tag": "p", "label": "名称", "text": "总营收", "i18nKey": "k1", "x": 20, "y": 18, "w": 284, "h": 22, "style": { "fontSize": "13px", "color": "#64748b", "margin": "0" } },
+      { "id": "k1v", "tag": "strong", "label": "数值", "text": "¥ 328,450", "x": 20, "y": 50, "w": 284, "h": 44, "style": { "fontSize": "30px", "color": "#0f172a" } }
+    ] },
+    { "id": "k2", "tag": "div", "label": "KPI 2", "x": 390, "y": 104, "w": 324, "h": 116, "style": { "background": "#ffffff", "border": "1px solid #e2e8f0", "borderRadius": "12px", "padding": "20px", "boxSizing": "border-box" }, "children": [
+      { "id": "k2t", "tag": "p", "label": "名称", "text": "活跃用户", "i18nKey": "k2", "x": 20, "y": 18, "w": 284, "h": 22, "style": { "fontSize": "13px", "color": "#64748b", "margin": "0" } },
+      { "id": "k2v", "tag": "strong", "label": "数值", "text": "18,924", "x": 20, "y": 50, "w": 284, "h": 44, "style": { "fontSize": "30px", "color": "#2563eb" } }
+    ] },
+    { "id": "k3", "tag": "div", "label": "KPI 3", "x": 740, "y": 104, "w": 324, "h": 116, "style": { "background": "#ffffff", "border": "1px solid #e2e8f0", "borderRadius": "12px", "padding": "20px", "boxSizing": "border-box" }, "children": [
+      { "id": "k3t", "tag": "p", "label": "名称", "text": "转化率", "i18nKey": "k3", "x": 20, "y": 18, "w": 284, "h": 22, "style": { "fontSize": "13px", "color": "#64748b", "margin": "0" } },
+      { "id": "k3v", "tag": "strong", "label": "数值", "text": "4.86%", "x": 20, "y": 50, "w": 284, "h": 44, "style": { "fontSize": "30px", "color": "#16a34a" } }
+    ] },
+    { "id": "k4", "tag": "div", "label": "KPI 4", "x": 1090, "y": 104, "w": 310, "h": 116, "style": { "background": "#ffffff", "border": "1px solid #e2e8f0", "borderRadius": "12px", "padding": "20px", "boxSizing": "border-box" }, "children": [
+      { "id": "k4t", "tag": "p", "label": "名称", "text": "客单价", "i18nKey": "k4", "x": 20, "y": 18, "w": 270, "h": 22, "style": { "fontSize": "13px", "color": "#64748b", "margin": "0" } },
+      { "id": "k4v", "tag": "strong", "label": "数值", "text": "¥ 426.80", "x": 20, "y": 50, "w": 270, "h": 44, "style": { "fontSize": "30px", "color": "#7c3aed" } }
+    ] },
+    { "id": "chart-main", "tag": "section", "label": "主图表", "x": 40, "y": 252, "w": 900, "h": 340, "style": { "background": "#ffffff", "border": "1px solid #e2e8f0", "borderRadius": "12px", "padding": "24px", "boxSizing": "border-box" }, "children": [
+      { "id": "chart-main-title", "tag": "h2", "label": "图表标题", "text": "近 7 日趋势", "i18nKey": "chart1", "x": 24, "y": 22, "w": 300, "h": 28, "style": { "fontSize": "17px", "fontWeight": "700", "color": "#0f172a", "margin": "0" } },
+      { "id": "chart-main-svg", "tag": "div", "label": "柱状图", "x": 24, "y": 70, "w": 852, "h": 236,
+        "html": "<svg viewBox='0 0 840 230' width='100%' height='100%' xmlns='http://www.w3.org/2000/svg'><g fill='#e2e8f0'><line x1='40' y1='40' x2='820' y2='40'/><line x1='40' y1='90' x2='820' y2='90'/><line x1='40' y1='140' x2='820' y2='140'/><line x1='40' y1='190' x2='820' y2='190'/></g><g fill='#3b82f6'><rect x='70' y='120' width='60' height='70' rx='6'/><rect x='175' y='90' width='60' height='100' rx='6'/><rect x='280' y='105' width='60' height='85' rx='6'/><rect x='385' y='60' width='60' height='130' rx='6'/><rect x='490' y='80' width='60' height='110' rx='6'/><rect x='595' y='45' width='60' height='145' rx='6'/><rect x='700' y='70' width='60' height='120' rx='6'/></g><g fill='#64748b' font-size='12' text-anchor='middle'><text x='100' y='212'>周一</text><text x='205' y='212'>周二</text><text x='310' y='212'>周三</text><text x='415' y='212'>周四</text><text x='520' y='212'>周五</text><text x='625' y='212'>周六</text><text x='730' y='212'>周日</text></g></svg>"
+      }
+    ] },
+    { "id": "chart-side", "tag": "section", "label": "来源面板", "x": 964, "y": 252, "w": 436, "h": 340, "style": { "background": "#ffffff", "border": "1px solid #e2e8f0", "borderRadius": "12px", "padding": "24px", "boxSizing": "border-box" }, "children": [
+      { "id": "chart-side-title", "tag": "h2", "label": "面板标题", "text": "流量来源", "i18nKey": "chart2", "x": 24, "y": 22, "w": 300, "h": 28, "style": { "fontSize": "17px", "fontWeight": "700", "color": "#0f172a", "margin": "0" } },
+      { "id": "chart-side-list", "tag": "ul", "label": "来源列表", "x": 24, "y": 72, "w": 388, "h": 220, "style": { "listStyle": "none", "padding": "0", "margin": "0", "fontSize": "14px", "color": "#334155", "lineHeight": "2.4" },
+        "html": "<li style='display:flex;justify-content:space-between;border-bottom:1px solid #f1f5f9'><span>直接访问</span><strong>42%</strong></li><li style='display:flex;justify-content:space-between;border-bottom:1px solid #f1f5f9'><span>搜索引擎</span><strong>31%</strong></li><li style='display:flex;justify-content:space-between;border-bottom:1px solid #f1f5f9'><span>社交媒体</span><strong>18%</strong></li><li style='display:flex;justify-content:space-between'><span>外部引荐</span><strong>9%</strong></li>"
+      }
+    ] },
+    { "id": "activity", "tag": "section", "label": "动态列表", "x": 40, "y": 620, "w": 1360, "h": 240, "style": { "background": "#ffffff", "border": "1px solid #e2e8f0", "borderRadius": "12px", "padding": "24px", "boxSizing": "border-box" }, "children": [
+      { "id": "activity-title", "tag": "h2", "label": "标题", "text": "最近动态", "i18nKey": "activity", "x": 24, "y": 22, "w": 300, "h": 28, "style": { "fontSize": "17px", "fontWeight": "700", "color": "#0f172a", "margin": "0" } },
+      { "id": "activity-list", "tag": "ul", "label": "动态项", "x": 24, "y": 66, "w": 1312, "h": 140, "style": { "listStyle": "none", "padding": "0", "margin": "0", "fontSize": "14px", "color": "#475569", "lineHeight": "2.2" },
+        "html": "<li>18:02 · 用户「林晓」完成订单 #ORD-20261229-001，金额 ¥12,800</li><li>17:45 · 新用户注册：云帆设计工作室</li><li>17:20 · 系统自动备份完成，耗时 3.2s</li><li>16:58 · 管理员更新了首页横幅配置</li>"
+      }
+    ] }
+  ]
+}
